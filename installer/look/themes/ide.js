@@ -136,12 +136,12 @@
         function reach(editor) {
             const host = editor.getContainerDomNode?.()?.closest?.('.theia-editor'); if (!host || !document.documentElement.classList.contains('ai-art')) return;
             const model = editor.getModel(), info = editor.getLayoutInfo(); if (!model) return;
-            // It ends behind the longest usual line of the whole file, so nothing moves while you scroll. The few lines that are longer get their own strip.
+            // It ends behind the longest usual line of the whole file, so nothing moves while you scroll. Lines that reach into it get an outline (ai-over in base.css).
             const wide = editor.getOption(window.monaco.editor.EditorOption.fontInfo).typicalHalfwidthCharacterWidth, tab = model.getOptions().tabSize, count = Math.min(model.getLineCount(), 5000), long = [];
             const size = line => { const text = model.getLineContent(line); if (!text.includes('\t')) return text.length; let at = 0; for (const letter of text) at += letter === '\t' ? tab - at % tab : 1; return at; };
             const all = Array.from({ length: count }, (_, i) => size(i + 1)), sorted = all.filter(Boolean).sort((a, b) => a - b), usual = sorted[Math.floor((sorted.length - 1) * .96)] ?? 0, longest = sorted.at(-1) ?? 0;
-            const edge = stage.code(host, info.contentLeft + (longest - usual < 9 || info.contentLeft + longest * wide < host.clientWidth * .5 ? longest : usual) * wide), fits = Math.floor((edge - 14 - info.contentLeft) / wide);
-            host.style.setProperty('--ai-code-end', `${edge - 34}px`); all.forEach((n, i) => { if (n > fits && long.length < 400) { const tabs = model.getLineContent(i + 1).match(/^\t*/)[0].length; long.push({ range: new window.monaco.Range(i + 1, Math.max(1, fits - 1 - tabs * (tab - 1)), i + 1, model.getLineMaxColumn(i + 1)), options: { description: 'aiduino-over', inlineClassName: 'ai-over' } }); } });
+            const edge = stage.code(host, info.contentLeft + (longest - usual < 9 || info.contentLeft + longest * wide < host.clientWidth * .5 ? longest : usual) * wide), part = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ai-out-wrap')) || .48, open = document.querySelector('#theia-right-content-panel')?.offsetWidth > 60, fits = Math.floor((Math.min(edge - 14, host.clientWidth * part * (open ? .86 : 1)) - info.contentLeft) / wide);
+            host.style.setProperty('--ai-code-end', `${edge - 34}px`); all.forEach((n, i) => { if (n > fits && long.length < 400) { long.push({ range: new window.monaco.Range(i + 1, 1, i + 1, model.getLineMaxColumn(i + 1)), options: { description: 'aiduino-over', inlineClassName: 'ai-over' } }); } });
             if (!strips.has(editor)) strips.set(editor, editor.createDecorationsCollection()); const marks = strips.get(editor), key = long.map(one => `${one.range.startLineNumber}:${one.range.startColumn}:${one.range.endColumn}`).join(); if (marks.key !== key) { marks.key = key; long.length ? marks.set(long) : marks.clear(); }
         }
         const strips = new WeakMap(), wrapped = new WeakMap();

@@ -589,7 +589,7 @@
     $('shade').addEventListener('click', () => document.body.classList.remove('side-open'));
     $('picker').addEventListener('click', () => show('menu'));
     $('open-settings').addEventListener('click', () => show('settings'));
-    $('popout').addEventListener('click', () => send({ type: 'openTab' }));
+    $('popout').addEventListener('click', () => send({ type: 'openWindow' }));
     $('power').addEventListener('click', () => send({ type: 'power', on: state.power !== 'on' }));
     document.addEventListener('mousedown', event => { if (open && !event.target.closest('.popup, #picker, #open-settings')) close(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') { close(); document.body.classList.remove('side-open'); } });

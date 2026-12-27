@@ -21,7 +21,7 @@
 * Changed: Claude Code and Local AI slide as one piece with the sketch and the picture, without waiting or jumping
 * Added: a click on the handle beside Claude Code puts it aside, pulling it still changes the width
 * Added to Local AI: "Only suggestions". Without a chat model there is room for a stronger one that completes your code. Back to both, and smaller ones are recommended again
-* Changed: Local AI opens big as a tab inside Arduino IDE, not in a browser window
+* Changed: long lines of code get a soft outline where they reach the picture, instead of a box
 * Changed all designs: less empty space at the right edge, and the name of the sketch is as big as in the original Arduino IDE
 * Changed: long lines in the output go on in the next line before they reach the picture
 * Changed: the Themes tab shows all designs at once, without loading while you scroll

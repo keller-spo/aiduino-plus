@@ -825,7 +825,7 @@ class LocalAi {
             case 'addFile': await this.addFile(message); break;
             case 'removeModel': await this.removeModel(message.id); break;
             case 'useForSuggestions': await this.setSuggestModel(message.id); this.sendState(); break;
-            case 'openTab': await vscode.commands.executeCommand('aiduino.localAi.openTab'); break;
+            case 'openWindow': await vscode.commands.executeCommand('aiduino.localAi.openWindow'); break;
             case 'openLink':
                 if (/^https:\/\//.test(message.url)) await vscode.env.openExternal(vscode.Uri.parse(message.url));
                 break;
