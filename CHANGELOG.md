@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.1.1
+* Changed: Ctrl and the mouse wheel change only the text under the mouse. Code and output each have their own size
+
 ## 5.1.0
 * Removed the 27 designs and the Themes tab. The original look, VS Code Light and VS Code Dark stay, in File > Appearance. The designs are still in the history, commit db3013f
 * Changed: a new install starts in VS Code Dark. Who has picked a look keeps it

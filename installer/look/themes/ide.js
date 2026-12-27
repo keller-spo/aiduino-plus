@@ -96,6 +96,9 @@
             selection: theme => { const { text, ...options } = theme.selection ?? {}; void text; return { roundedSelection: true, renderLineHighlight: 'all', ...options }; }
         };
         const isOutput = editor => !!editor.getContainerDomNode?.()?.closest?.('#theia-bottom-content-panel');
+        // The output has its own size as soon as somebody has changed one of the two with the wheel. Until then both follow the preferences.
+        const OUT = 'aiduino.output.size'; let outSize = null; try { outSize = +localStorage.getItem(OUT) || null; } catch { /* then it follows the preferences */ }
+        const keep = size => { outSize = size; try { localStorage.setItem(OUT, size); } catch { /* only for this time */ } };
         function dress(editor) {
             let own = editors.get(editor);
             if (!own) {
@@ -109,7 +112,7 @@
                 });
             }
             const raw = editor.getRawOptions(), next = {};
-            const user = name => name in own.before ? own.before[name] : raw[name];
+            const user = name => name === 'fontSize' && outSize && isOutput(editor) ? outSize : name in own.before ? own.before[name] : raw[name]; if (outSize && isOutput(editor)) next.fontSize = outSize;
             for (const [kind, id] of Object.entries(wanted)) {
                 const values = id && OPTIONS[kind](themes.theme(id)); if (!values || (kind !== 'font' && isOutput(editor))) continue;
                 for (const [name, value] of Object.entries(values)) if (name !== 'size' && !(name === 'lineHeight' && !value)) next[name] = value;
@@ -164,7 +167,7 @@
             if (font) { await Promise.all(['400', '700'].map(weight => document.fonts.load(`${weight} 16px "${font.family}"`).catch(() => { }))); window.monaco.editor.remeasureFonts(); }
             for (const one of window.monaco.editor.getEditors()) { dress(one); turn(one); follow(one); measured.get(one)(); }
         }
-        window.monaco.editor.onDidCreateEditor(one => setTimeout(() => { follow(one); if (Object.values(wanted).some(Boolean)) { dress(one); turn(one); } }));
+        window.monaco.editor.onDidCreateEditor(one => setTimeout(() => { follow(one); if (Object.values(wanted).some(Boolean) || (outSize && isOutput(one))) { dress(one); turn(one); } }));
         document.fonts.addEventListener?.('loadingdone', () => { if (wanted.font) window.monaco.editor.remeasureFonts(); });
 
         // ----- Verify and upload. The functions of the IDE run as always, we only listen. -----
@@ -197,11 +200,14 @@
             Object.defineProperty(plotter, '_plotterUrl', { configurable: true, get() { return this.aiduinoUrl; }, set(url) { this.aiduinoUrl = url && address(url); } });
         } catch { /* the plotter stays as it is */ }
 
-        // Ctrl and the wheel of the mouse: bigger or smaller letters, kept in the preferences
+        // Ctrl and the wheel of the mouse: bigger or smaller letters, only where the mouse is. The size of the code is kept in the preferences.
         let goal = 0, later = 0;
         document.addEventListener('wheel', event => {
             if (!event.ctrlKey || !event.deltaY || !event.target.closest?.('.monaco-editor')) return; event.preventDefault(); event.stopPropagation();
-            goal = Math.max(8, Math.min(40, (goal || preferences.get('editor.fontSize', 14)) - Math.sign(event.deltaY))); if (later) return;
+            const code = preferences.get('editor.fontSize', 14), step = size => Math.max(8, Math.min(40, size - Math.sign(event.deltaY)));
+            if (event.target.closest('#theia-bottom-content-panel')) { keep(step(outSize ?? code)); for (const one of window.monaco.editor.getEditors()) if (isOutput(one)) dress(one); return; }
+            if (!outSize) keep(code);
+            goal = step(goal || code); if (later) return;
             later = setTimeout(() => { const size = goal; later = 0; preferences.set('editor.fontSize', size, 1).finally(() => { if (!later) goal = 0; }); }, 50);
         }, { capture: true, passive: false });
 
