@@ -1,9 +1,8 @@
-<p align="center"><img src="docs/hero.webp" alt="AI.duino Plus: Arduino IDE 2 in several designs" width="100%"></p>
+<p align="center"><img src="docs/hero.webp" alt="AI.duino Plus: Arduino IDE 2 with Claude Code beside the sketch" width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/keller-spo/aiduino-plus/releases/latest"><b>Download for Windows</b></a> &nbsp;·&nbsp;
 <a href="#what-you-get">What you get</a> &nbsp;·&nbsp;
-<a href="#27-designs">Designs</a> &nbsp;·&nbsp;
 <a href="#install">Install</a> &nbsp;·&nbsp;
 <a href="#how-models-are-ranked">Which model is best?</a>
 </p>
@@ -20,23 +19,13 @@ Free, open source, no administrator rights needed. A fork of [AI.duino](https://
 | --- | --- | --- |
 | **Better suggestions** | `digtalWr` still finds `digitalWrite`. Likely names come first, missing `#include` lines are added, and it works without a selected board. | nothing |
 | **Pin checker** | Marks pins that are used twice, cannot dim or do not exist, before you upload. | nothing |
-| **Themes** | The original look, VS Code Light and Dark, and 27 designs for the whole window. | nothing |
+| **Look** | The original one, VS Code Light or VS Code Dark. File > Appearance. | nothing |
 | **Local AI** | A chat that sees your sketch, reads photos of your wiring and puts code in the right place. Free, private, works offline. | about 16 GB of memory or a graphics card |
 | **Ghost text** | Whole lines appear while you type, Tab accepts them. | about 8 GB of memory |
 | **Fix this** | One click sends a compile error and your code to the AI you use. | an AI |
 | **Claude Code** | The official extension by Anthropic as a tab on the right. | your own account with a paid plan, 18 or older |
 
-Claude Code and Local AI sit on the right and take the colours of your theme. Put them aside with the arrow, your chats stay, and a small arrow at the edge brings them back.
-
-## 27 designs
-
-**File > Appearance > Themes.** Each one changes the whole window: frame, buttons, cursor, suggestion list, letters, and what happens while you upload. The pictures are built around your code, so it stays readable.
-
-![All 27 designs](docs/designs.webp)
-
-Every part can come from another design: mix them, change the colours, use your own picture, save it and send it to a friend. For a calm window there are Reduce motion and Performance mode.
-
-![The Themes tab](docs/themes-tab.webp)
+Claude Code and Local AI sit on the right and take the colours of the look you use. Put them aside with the arrow, your chats stay, and a small arrow at the edge brings them back.
 
 ## Install
 
@@ -45,7 +34,6 @@ Every part can come from another design: mix them, change the colours, use your 
 1. Download **AI.duino-Plus-5.1.0.zip** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest). Right-click it, "Extract All".
 2. Close Arduino IDE, double-click **Setup.bat** in the folder and go through it with Next.
 
-![The setup](docs/setup.webp)
 
 It looks at your PC first. What is there already is not installed again, and Local AI is only offered if your PC can run it. Everything goes into your own user folder, or into one folder that you can [take with you](#portable-everything-in-one-folder).
 
@@ -56,12 +44,12 @@ Windows may say that it does not know this program, because it is not signed. Cl
 <details>
 <summary>What the setup can install, and how it is checked</summary>
 
-- **Arduino IDE 2.3.11** from Arduino, if you do not have it. The themes are made for this version, everything else works with others too.
+- **Arduino IDE 2.3.11** from Arduino, if you do not have it. The look of VS Code is made for this version, everything else works with others too.
 - **Files for Uno, Nano and Mega** without the USB drivers, which are what asks for an administrator password. Original boards normally work without them, some copies with a CH340 chip need a driver.
 - **Claude Code** from Open VSX, or a copy from your VS Code.
 - **Ollama** and the model you pick.
 
-Arduino IDE and Claude Code are checked by their checksum, Ollama by its signature. The themes change three files of Arduino IDE, or four with the serial plotter, and keep a copy of the originals. After an update of Arduino IDE they are gone until you run the setup again.
+Arduino IDE and Claude Code are checked by their checksum, Ollama by its signature. The look and the right side change three files of Arduino IDE and keep a copy of the originals. After an update of Arduino IDE they are gone until you run the setup again.
 </details>
 
 ### Portable: everything in one folder
@@ -72,13 +60,13 @@ For a USB stick, or a PC where you cannot install anything:
 2. Zip the folder "AI.duino Plus Portable", copy the zip to the other PC and unpack it there, for example on the desktop.
 3. Open the folder **Arduino IDE** in it and double-click **Arduino IDE.exe**.
 
-Arduino IDE, the themes, the files for Uno, Nano and Mega, your settings, libraries and sketches are all inside, and it runs on 64 bit Windows. Only temporary files, like a sketch that you did not save, land on the other PC. Local AI is not, the models are too big, but it can use an Ollama that is already on the PC. Claude Code is a choice: your sign-in is then kept in the folder, so do not give it to others and sign out on a stick that you could lose.
+Arduino IDE, the files for Uno, Nano and Mega, your settings, libraries and sketches are all inside, and it runs on 64 bit Windows. Only temporary files, like a sketch that you did not save, land on the other PC. Local AI is not, the models are too big, but it can use an Ollama that is already on the PC. Claude Code is a choice: your sign-in is then kept in the folder, so do not give it to others and sign out on a stick that you could lose.
 
 At a school or company, ask first if you may run your own programs. If they are blocked, only the IT team can allow it.
 
 ### Linux, or by hand
 
-Copy `aiduino-plus-5.1.0.vsix` from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest) to `~/.arduinoIDE/plugins` (Windows: `C:\Users\<you>\.arduinoIDE\plugins`), create the folder if it is missing, and start Arduino IDE. If the original AI.duino is there, delete its `aiduino*.vsix` first. The setup window and the themes are only for Windows so far.
+Copy `aiduino-plus-5.1.0.vsix` from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest) to `~/.arduinoIDE/plugins` (Windows: `C:\Users\<you>\.arduinoIDE\plugins`), create the folder if it is missing, and start Arduino IDE. If the original AI.duino is there, delete its `aiduino*.vsix` first. The setup window and the look are only for Windows so far.
 
 ## Local AI
 
@@ -163,8 +151,8 @@ The second line makes the `.zip` and the `.vsix` (Linux, needs `node` and `zip`)
 | --- | --- |
 | `aiduino/extension` | The extension: Local AI, suggestions, pin checker, and the original AI.duino |
 | `installer/setup` | The setup window |
-| `installer/look` | Themes, menu entries and the right side |
-| `tools/themes` | [How a design is made](tools/themes/README.md) |
+| `installer/look` | The look, menu entries and the right side |
+| `tools/themes` | VS Code Light and Dark, and what builds them |
 | `scan` | [The exam for the models](scan/README.md) |
 
 Inside, names still start with `aiduino`, so that settings of older versions keep working.
@@ -176,4 +164,4 @@ Inside, names still start with `aiduino`, so that settings of older versions kee
 
 Apache License 2.0, like the original. AI.duino is copyright 2025-2026 Monster Maker (Nikolai Radke), without whom this would not exist. Changed files are listed in the git history.
 
-Icons of the chat: [Codicons](https://github.com/microsoft/vscode-codicons) by Microsoft, CC BY 4.0. Pictures and fonts of the designs: [CREDITS](installer/look/themes/CREDITS.md). Arduino is a trademark of Arduino SA, Claude of Anthropic. This project belongs to neither of them.
+Icons of the chat: [Codicons](https://github.com/microsoft/vscode-codicons) by Microsoft, CC BY 4.0. Arduino is a trademark of Arduino SA, Claude of Anthropic. This project belongs to neither of them.

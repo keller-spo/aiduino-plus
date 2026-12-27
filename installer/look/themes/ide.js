@@ -197,22 +197,6 @@
             Object.defineProperty(plotter, '_plotterUrl', { configurable: true, get() { return this.aiduinoUrl; }, set(url) { this.aiduinoUrl = url && address(url); } });
         } catch { /* the plotter stays as it is */ }
 
-        // ----- The Themes tab -----
-        const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget'));
-        let Widget = Object.getPrototypeOf(shell.mainPanel); while (!Object.getOwnPropertyNames(Widget).includes('isAttached')) Widget = Object.getPrototypeOf(Widget); Widget = Widget.constructor;
-        themes.openGallery = async () => {
-            const id = 'aiduino-themes'; let widget = [...shell.getWidgets('main')].find(one => one.id === id);
-            if (!widget) {
-                const node = document.createElement('div'); widget = new Widget({ node });
-                widget.id = id; widget.node.tabIndex = -1; widget.title.label = 'Themes'; widget.title.caption = 'Themes of AI.duino Plus'; widget.title.closable = true; widget.title.iconClass = 'codicon codicon-symbol-color';
-                widget.onActivateRequest = () => widget.node.focus({ preventScroll: true });
-                const gallery = window.AIduinoGallery(widget.node); widget.disposed.connect(() => gallery.dispose());
-                await shell.addWidget(widget, { area: 'main' });
-            }
-            await shell.activateWidget(id);
-        };
-        commands.registerCommand({ id: 'aiduino.themes.open', label: 'AI.duino Plus: Themes' }, { execute: () => themes.openGallery() });
-
         await themes.connect({ colours, editor, measure, users: () => dataOf(usersTheme()) });
     };
 })();

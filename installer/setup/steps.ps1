@@ -705,7 +705,7 @@ function Save-Handover([hashtable]$values) {
     [IO.File]::WriteAllText((Join-All $Settings 'aiduino-setup.json'), ($script:Handover | ConvertTo-Json -Compress))
 }
 
-# ----- The File menu, the look and the themes: four small changes in the program folder of Arduino IDE, each with a backup -----
+# ----- The File menu, and the look: three small changes in the program folder of Arduino IDE, each with a backup -----
 
 function Get-LookChanges {
     $app = Join-All $IdeFolder 'resources' 'app'
@@ -722,34 +722,26 @@ function Get-LookChanges {
         @{ File = Join-All $app 'arduino-ide-electron-main.js'; Edits = @(
             @("const os = require('os');", "$(if ($script:Portable) { "require('./aiduino-portable');`n" })const os = require('os');"),
             @("require('./lib/backend/electron-main');", "// $Mark`nrequire('electron').app.commandLine.appendSwitch('enable-blink-features', 'CSSSteppedValueFunctions');`nrequire('./lib/backend/electron-main');")) }
-        # The serial plotter wears the theme too. It is a page of its own, everything else works without it.
-        @{ File = Join-All (Get-PlotterFolder) 'index.html'; Optional = $true; Edits = @(
-            , @('</head>', "<!-- $Mark --><script src=`"/aiduino-themes/plotter.js`"></script></head>")) }
     )
 }
 
 function Get-PlotterFolder { Join-All $IdeFolder 'resources' 'app' 'lib' 'backend' 'resources' 'arduino-serial-plotter-webapp' }
 function Get-ThemeFolders { (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' 'aiduino-themes'), (Join-All (Get-PlotterFolder) 'aiduino-themes') }
 
-# All themes for the window, and what the plotter needs of them: colours, pictures and fonts
+# VS Code Light and VS Code Dark
 function Copy-Themes {
     $from = Join-All $Source 'look' 'themes'
     if (-not (Test-Path -LiteralPath $from)) { return }
-    $window, $plotter = Get-ThemeFolders
-    foreach ($folder in $window, $plotter) { Remove-Folder $folder }
-    Copy-Item -LiteralPath $from -Destination $window -Recurse -Force
-    if (-not (Test-Path -LiteralPath (Get-PlotterFolder))) { return }
-    [void][IO.Directory]::CreateDirectory($plotter)
-    Copy-Item -LiteralPath (Join-All $from 'plotter.js') -Destination $plotter -Force
-    Copy-Item -LiteralPath (Join-All $from 'fonts') -Destination $plotter -Recurse -Force
-    foreach ($theme in Get-ChildItem -LiteralPath $from -Directory) {
-        $style = Join-All $theme.FullName 'plotter.css'
-        if (-not (Test-Path -LiteralPath $style)) { continue }
-        $to = Join-All $plotter $theme.Name
-        [void][IO.Directory]::CreateDirectory($to)
-        Copy-Item -LiteralPath $style -Destination $to -Force
-        Get-ChildItem -LiteralPath $theme.FullName -Filter '*.webp' | Copy-Item -Destination $to -Force
-    }
+    foreach ($folder in Get-ThemeFolders) { Remove-Folder $folder }
+    Copy-Item -LiteralPath $from -Destination (Get-ThemeFolders)[0] -Recurse -Force
+}
+
+# Older versions had designs for the serial plotter too
+function Restore-Plotter {
+    $file = Join-All (Get-PlotterFolder) 'index.html'
+    if (-not (Test-Path -LiteralPath "$file.original")) { return }
+    if ((Test-Path -LiteralPath $file) -and (Test-Changed ([IO.File]::ReadAllText($file)))) { Copy-Item -LiteralPath "$file.original" -Destination $file -Force }
+    Remove-Item -LiteralPath "$file.original"
 }
 
 function Test-Changed($text) { return $text.Contains($Mark) -or $text.Contains($OldMark) }
@@ -790,6 +782,7 @@ function Install-Look {
     foreach ($name in 'aiduino-look.css', 'aiduino-side.css', 'aiduino-menu.js') { Copy-Item -LiteralPath (Join-All $Source 'look' $name) -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force }
     if ($script:Portable) { Copy-Item -LiteralPath (Join-All $Source 'look' 'portable.js') -Destination (Join-All $IdeFolder 'resources' 'app' 'aiduino-portable.js') -Force }
     Copy-Themes
+    Restore-Plotter
     return 'In the File menu: Appearance'
 }
 
@@ -806,6 +799,7 @@ function Remove-Look {
         if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
     }
     foreach ($folder in Get-ThemeFolders) { Remove-Folder $folder }
+    Restore-Plotter
 }
 
 # ----- Taking it away again. Sketches, Arduino IDE, Ollama and its models stay. -----
@@ -838,7 +832,7 @@ function Invoke-Setup($choices) {
         $plan += , @('ide', 'Arduino IDE', { Install-PortableIde })
     }
     if ($choices.remove) {
-        $plan += , @('look', 'Themes', { if ($IdeFolder) { Remove-Look }; 'Arduino IDE is as before' })
+        $plan += , @('look', 'VS Code look', { if ($IdeFolder) { Remove-Look }; 'Arduino IDE is as before' })
         if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Remove-Claude }) }
         $plan += , @('addon', 'AI.duino Plus', { Remove-Addon })
         $choices = @{}
@@ -846,7 +840,7 @@ function Invoke-Setup($choices) {
     if ($choices.ide) { $plan += , @('ide', 'Arduino IDE', { Install-Ide }) }
     if ($choices.Count -or $choices -isnot [hashtable]) { $plan += , @('addon', 'AI.duino Plus', { $text = Install-Addon; if ($null -ne $choices.useLocal) { Save-Handover @{ enabled = [bool]$choices.useLocal; start = [bool]$choices.start } }; $text }) }
     if ($choices.boards) { $plan += , @('boards', 'Board files', { Install-Boards }) }
-    if ($choices.look) { $plan += , @('look', 'Themes', { Install-Look }) }
+    if ($choices.look) { $plan += , @('look', 'VS Code look', { Install-Look }) }
     if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Install-Claude }) }
     if ($choices.model) { $plan += , @('model', "Local AI: $($choices.model.name)", { Install-Model $choices.model }) }
     if ($choices.helper) { $plan += , @('helper', "Suggestions while you type: $($choices.helper.name)", { Install-Helper $choices.helper }) }

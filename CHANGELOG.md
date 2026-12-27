@@ -1,31 +1,25 @@
 # Changelog
 
 ## 5.1.0
-* Added to the setup: "Make a portable copy". Arduino IDE, themes, board files, settings, libraries and sketches in one folder that runs from a USB stick or on another PC. Only temporary files land on that PC
+* Removed the 27 designs and the Themes tab. The original look, VS Code Light and VS Code Dark stay, in File > Appearance. The designs are still in 5.0.0
+* Added to the setup: "Make a portable copy". Arduino IDE, board files, settings, libraries and sketches in one folder that runs from a USB stick or on another PC. Only temporary files land on that PC
 * Changed the progress in the setup: total and file in percent, the name of the file, speed and time left, and it says when the connection waits. Board files show their progress too
 * Changed: a download in the setup goes on where it was if the connection breaks
 * Added a box with the details of each step: addresses, speed, checksums, every file
 * Changed: the setup is a zip with Setup.bat again. Windows Defender took a test build of the .exe for a trojan (Bearfoos.B!ml, a guess of its learning model). Its content was the same as here, but a setup that you can read is better anyway
-* Changed: Claude Code and Local AI follow the colours of the design. Nothing has to be drawn for that, the colours are worked out and stay readable
-* Added a handle on every edge that can be moved, in all designs. The place to grab is 9 pixels wide or more, it was 0
+* Changed: Claude Code and Local AI follow the colours of the look you use. Nothing has to be drawn for that, the colours are worked out and stay readable
+* Added a handle on every edge that can be moved; the place to grab is 9 pixels wide or more, it was 0
 * Changed: an arrow puts Claude Code and Local AI aside instead of an X. Chats and half-written text stay, and the side comes back as wide as it was
 * Changed: "Claude Code" and "Local AI" at the bottom open and close their side. The button of Anthropic only showed a message here. The second Claude button above the sketch is gone
-* Changed: the picture of a design makes room for Claude Code, so nothing important is behind it. New for Chrome Lily, Afterglow, Silver Thorn, Deep Field, Endless Drive, Gel Drop and Tape Deck. Scene Kid, Form School and Squiggle also change their size to fit
-* Added movement: Claude Code slides in and out while the picture moves aside, buttons give way when they are pressed, dialogs and messages come in softly. Off with the calm switch in Themes, or if Windows is set to show no animations
-* Changed Last Call, Chrome Lily, Silver Thorn and Garnet Blossom: smaller name of the sketch, solid buttons and board list, less empty space beside Claude Code
+* Added movement: Claude Code slides in and out ; buttons give way when they are pressed, dialogs and messages come in softly. Off if Windows is set to show no animations
 * Changed: Claude Code and Local AI follow the colours of the original Arduino IDE too (light, dark, or any other theme), with straight edges like the rest of it
 * Changed: the handles for the size are in every look now, and the arrow that puts the side away is a button that can be seen
 * Changed: "Local AI" at the bottom is always there. If it is not in use, a click leads to the models
 * Changed: a portable copy starts with "Arduino IDE.exe", without a .cmd
 * Added: Local AI in a portable copy finds an Ollama that is installed on the PC
-* Changed: Claude Code and Local AI slide as one piece with the sketch and the picture, without waiting or jumping
+* Changed: Claude Code and Local AI slide as one piece with the sketch, without waiting or jumping
 * Added: a click on the handle beside Claude Code puts it aside, pulling it still changes the width
 * Added to Local AI: "Only suggestions". Without a chat model there is room for a stronger one that completes your code. Back to both, and smaller ones are recommended again
-* Changed: long lines of code get a soft outline where they reach the picture, instead of a box
-* Changed all designs: less empty space at the right edge, and the name of the sketch is as big as in the original Arduino IDE
-* Changed: long lines in the output go on in the next line before they reach the picture
-* Changed: the Themes tab shows all designs at once, without loading while you scroll
-* Changed Chrome Dragon: nothing moves any more
 * Fixed: the wheel in the setup jumped back all the time
 * Fixed: the tab of Local AI stayed on the right although Local AI was switched off
 

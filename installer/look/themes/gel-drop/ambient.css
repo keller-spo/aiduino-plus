@@ -1,2 +1,0 @@
-/* The water in the picture moves by itself (parts.js) */
-html[data-ai-ambient="gel-drop"] #ai-art { --gd-moves: 1; }

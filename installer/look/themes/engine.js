@@ -59,6 +59,8 @@
     const clean = value => {
         const good = empty(), known = id => typeof id === 'string' && list.some(theme => theme.id === id);
         if (known(value?.base)) good.base = value.base;
+        // One of the designs that this had until December 2026
+        else if (typeof value?.base === 'string') good.base = 'vscode-dark';
         for (const id of IDS) { const from = value?.layers?.[id]; if (typeof from === 'boolean' || known(from)) good.layers[id] = from; }
         for (const [name, low, high] of [['blur', 0, 40], ['dim', 0, 100], ['opacity', 0, 100]]) if (Number.isFinite(value?.art?.[name])) good.art[name] = Math.min(high, Math.max(low, value.art[name]));
         if (value?.art?.own === true) good.art.own = true;

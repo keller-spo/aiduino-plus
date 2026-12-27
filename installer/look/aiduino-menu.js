@@ -2,7 +2,7 @@
  * AI.duino Plus - Two entries in the File menu of Arduino IDE (Apache License 2.0)
  * Added by the installer, before the program of Arduino IDE starts.
  *
- * File > Appearance        the original look, VS Code Light and Dark, and all designs (folder aiduino-themes)
+ * File > Appearance        the original look, VS Code Light and VS Code Dark (folder aiduino-themes)
  * File > Local AI    the local AI: start, stop, start with Arduino IDE, model
  *
  * An extension cannot add anything to the menu bar. So this uses the services of Arduino IDE
@@ -20,7 +20,7 @@
     // ----- The themes. If a file is missing, Arduino IDE looks as usual. -----
     const themes = (async () => {
         const base = document.createElement('link'); base.rel = 'stylesheet'; base.href = './aiduino-themes/base.css'; document.head.append(base);
-        await Promise.all(['stage.js', 'engine.js', 'colours.js', 'list.js', 'ide.js', 'gallery.js'].map(name => new Promise((resolve, reject) => {
+        await Promise.all(['stage.js', 'engine.js', 'colours.js', 'list.js', 'ide.js'].map(name => new Promise((resolve, reject) => {
             const node = document.createElement('script'); node.src = `./aiduino-themes/${name}`; node.async = false; node.onload = resolve; node.onerror = () => reject(new Error(`${name} is missing`)); document.head.append(node);
         })));
         if (document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
@@ -92,7 +92,6 @@
         try {
             const engine = await themes;
             await engine.attach({ find, can, named, measure, commands });
-            add([...appearance, '1_themes'], 'themes', 'Themes...', '0', () => engine.openGallery());
             const pick = (id, label, order) => add([...appearance, '2_simple'], `theme.${id ?? 'none'}`, label, order, () => engine.apply({ base: id, layers: {}, art: {} }), { isToggled: () => engine.mix.base === id && (!!id || !engine.active.size) });
             pick(null, 'Original Arduino IDE', '0'); pick('vscode-light', 'VS Code Light', '1'); pick('vscode-dark', 'VS Code Dark', '2');
             engine.on(what => { if (what === 'applied') bar.update(); });

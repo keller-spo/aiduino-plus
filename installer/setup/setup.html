@@ -186,9 +186,9 @@ function welcome() {
     const { addon } = facts, there = addon.version, same = there === facts.package;
     frame({ title: there ? `You already have ${NAME}` : `Welcome to ${NAME}`, first: true },
         el('p', null, there ? (same ? `You have the newest version, ${there}.` : `You have ${addon.name === NAME ? '' : `${addon.name}, `}version ${there}. This is version ${facts.package}.`)
-            : 'Smarter suggestions, a pin checker, themes and AI for Arduino IDE.'),
+            : 'Smarter suggestions, a pin checker, the look of VS Code and AI for Arduino IDE.'),
         el('div.list', { role: 'radiogroup', 'aria-label': 'What do you want to do?' },
-            choice('install', !there ? 'Install it on this PC' : same ? 'Repair or change it' : `Update to ${facts.package}`, there ? 'Your settings, chats and themes stay.' : 'Into your own user folder.'),
+            choice('install', !there ? 'Install it on this PC' : same ? 'Repair or change it' : `Update to ${facts.package}`, there ? 'Your settings, chats and models stay.' : 'Into your own user folder.'),
             choice('portable', 'Make a portable copy', 'Everything in one folder, for a USB stick or another PC. Nothing on this PC changes.'),
             there ? choice('remove', 'Remove it', 'Arduino IDE gets its own look back. Your sketches are not touched.') : ''),
         addon.otherThere && !there ? el('div.hint', { style: 'margin-top:20px;text-align:left' }, `The original AI.duino${addon.original ? ` ${addon.original}` : ''} is on this PC. ${NAME} takes its place, because both use the same commands. It can do everything the original can, and the old file is kept.`) : '',
@@ -226,7 +226,7 @@ const older = (a, b) => { const [x, y] = [a, b].map(version => version.split('.'
 function parts() {
     frame({ title: 'What should be in it?', under: 'Settings and saved sketches stay in this folder. The PC it runs on only gets temporary files.' }, el('div.list', null,
         row('ide', `Arduino IDE ${facts.lookVersion}`, ['The official version from Arduino, with their ', link('licence', 'https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt'), '.'], '200 MB', { fixed: true }),
-        row('addon', `${NAME} with all themes`, 'Works without AI and without an account', '', { fixed: true }),
+        row('addon', `${NAME}`, 'Works without AI and without an account', '', { fixed: true }),
         row('boards', 'Files for Uno, Nano and Mega', 'Then you can upload without an internet connection.', '50 MB'),
         row('claude', 'Claude Code', 'You sign in with your own account. Your sign-in is kept in the folder, so do not give it to others.', facts.claude.code ? '' : 'large download')),
         el('p.soft', { style: 'margin-top:14px' }, 'Local AI is not part of it, because the models are too big and need a strong PC. If Ollama runs on a PC, you can switch it on there: File, Local AI.'));
@@ -235,7 +235,7 @@ function parts() {
 
 function components() {
     const { ide, claude } = facts, licence = link('licence', 'https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt');
-    const themes = lookFits() ? '' : !ide.writable ? ' It was installed for all users of this PC, so the themes cannot be added. Everything else works.' : ide.version !== facts.lookVersion ? ` The themes need version ${facts.lookVersion}, everything else works.` : '';
+    const themes = lookFits() ? '' : !ide.writable ? ' It was installed for all users of this PC, so the look of VS Code cannot be added. Everything else works.' : ide.version !== facts.lookVersion ? ` The look of VS Code needs version ${facts.lookVersion}, everything else works.` : '';
     frame({ title: 'What do you want to install?', under: `${NAME} is always included. Pick what else you want.` }, el('div.list', null,
         ide.found ? row('ide', 'Arduino IDE', `You already have Arduino IDE installed.${themes}`, ide.version, { fixed: true, have: true })
             : row('ide', `Arduino IDE ${facts.lookVersion}`, [ide.old ? 'You have the old Arduino IDE 1. This needs version 2, both can stay on the PC. ' : '', 'The official version from Arduino, with their ', licence, '. You need it for everything else.'], '153 MB'),
@@ -382,7 +382,7 @@ const needsOllama = () => Boolean(want.model || want.file || second()) && !facts
 function ready() {
     if (portable()) {
         frame({ title: 'Ready to make the copy', under: 'Go back if you want to change something.' }, el('div.list.sum', null, [
-            [target(want.place), 'The folder'], [`Arduino IDE ${facts.lookVersion}`, ''], [NAME, 'With all themes'], want.boards && ['Files for Uno, Nano and Mega', ''], want.claude && ['Claude Code', facts.claude.code ? 'Copied from your VS Code' : 'Large download']
+            [target(want.place), 'The folder'], [`Arduino IDE ${facts.lookVersion}`, ''], [NAME, 'With VS Code Light and Dark'], want.boards && ['Files for Uno, Nano and Mega', ''], want.claude && ['Claude Code', facts.claude.code ? 'Copied from your VS Code' : 'Large download']
         ].filter(Boolean).map(([name, text]) => el('div.item', null, el('div', null, el('b', null, name), text && el('small', null, text))))));
         walk('Make it', { go: install, sum: 'Takes about 5 to 20 minutes' });
         return;
@@ -399,7 +399,7 @@ function ready() {
     const line = (name, text, gb) => lines.push(el('div.item', null, el('div', null, el('b', null, name), text && el('small', null, text)), el('span.state', null, gb ? size(gb) : '')));
     if (want.ide) line(`Arduino IDE ${facts.lookVersion}`, 'Its own installer opens. Pick "Only for me" there.', 0.153);
     line(NAME, mine() ? (newest() ? 'Is installed again' : `Is updated to ${facts.package}`) : '');
-    line('Themes', lookFits() ? 'Arduino IDE keeps its own look. The others are in the File menu: Appearance.' : !facts.ide.writable ? 'Cannot be added, because Arduino IDE was installed for all users of this PC.' : `Cannot be added, because they are made for Arduino IDE ${facts.lookVersion}.`);
+    line('VS Code Light and Dark', lookFits() ? 'Arduino IDE keeps its own look until you pick one. They are in the File menu: Appearance.' : !facts.ide.writable ? 'Cannot be added, because Arduino IDE was installed for all users of this PC.' : `Cannot be added, because it is made for Arduino IDE ${facts.lookVersion}.`);
     if (want.claude) line('Claude Code', claude.code ? 'Copied from your VS Code' : 'Large download');
     if (want.boards) line('Files for Uno, Nano and Mega', '', 0.05);
     if (want.model) line(`Local AI: ${want.model.name}`, want.model.chat === false ? 'For suggestions while you type' : second() || !advisor.canSuggest(want.model) ? 'For the chat' : 'For the chat and for suggestions while you type', want.model.sizeGB);
@@ -544,7 +544,7 @@ function finished(state) {
     }
     const title = noIde ? 'Arduino IDE is still missing' : failed ? 'Almost everything worked' : stopped ? 'Stopped' : removed ? `${NAME} was removed` : 'All done';
     const text = noIde ? (portable() ? 'Go back and try again.' : 'Install it from arduino.cc, or go back and try again. The rest is ready for it.') : failed ? 'What worked can be used now. Go back to try the rest again.' : stopped ? 'What was finished can be used. Setup goes on from there next time.'
-        : removed ? 'You can install it again at any time, just start this setup again.' : `Open Arduino IDE. ${tabs.length > 1 ? `${tabs.join(' and ')} are on the right.` : tabs.length ? `${tabs[0]} is on the right.` : ''} ${lookFits() ? 'Other looks are in the File menu: Appearance, Themes.' : ''}`;
+        : removed ? 'You can install it again at any time, just start this setup again.' : `Open Arduino IDE. ${tabs.length > 1 ? `${tabs.join(' and ')} are on the right.` : tabs.length ? `${tabs[0]} is on the right.` : ''} ${lookFits() ? 'VS Code Light and Dark are in the File menu: Appearance.' : ''}`;
     const box = !noIde && !removed && el('label.open', null, el('input', { type: 'checkbox', checked: want.open, onchange: event => { want.open = event.target.checked; } }), 'Open Arduino IDE now');
     const problems = state.steps.filter(step => step.status !== 'done');
     frame({ title, first: true, sign: failed || noIde || stopped ? 'warning' : 'check' }, el('p', null, text), problems.length ? stepList(problems) : '', state.error && el('div.problem', { style: 'margin:14px 0' }, icon('warning'), el('div', null, state.error)), box);

@@ -1,3 +1,0 @@
-:root { --ai-out-wrap: 0.45; }
-#ai-art { background: #02050f; }
-#ai-art > .ai-picture { background-image: url(art.webp); background-size: cover; background-position: 100% 50%; }

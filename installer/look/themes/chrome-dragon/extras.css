@@ -1,1 +1,0 @@
-#theia-main-content-panel:not(:has(> .p-DockPanel-widget))::before { content: 'No sketch open'; position: absolute; left: 6%; top: 40%; font: 400 30px 'AI Michroma', sans-serif; color: #f2f6f9; }
