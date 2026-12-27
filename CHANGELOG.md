@@ -1,7 +1,7 @@
 # Changelog
 
 ## 5.1.0
-* Removed the 27 designs and the Themes tab. The original look, VS Code Light and VS Code Dark stay, in File > Appearance. The designs are still in 5.0.0
+* Removed the 27 designs and the Themes tab. The original look, VS Code Light and VS Code Dark stay, in File > Appearance. The designs are still in the history, commit db3013f
 * Changed: a new install starts in VS Code Dark. Who has picked a look keeps it
 * Changed VS Code Dark and Light: size of the letters and lines, selection and the block cursor are as in VS Code. Everything lies on one colour with soft lines between
 * Added: Ctrl and the mouse wheel make the text bigger or smaller
