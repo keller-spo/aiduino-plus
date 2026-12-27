@@ -533,7 +533,7 @@ function finished(state) {
     const tabs = [(want.claude || facts.claude.installed) && 'Claude Code', !want.none && 'Local AI'].filter(Boolean);
     if (portable() && !noIde && !stopped) {
         const wrong = state.steps.filter(step => step.status !== 'done');
-        frame({ title: wrong.length ? 'Almost everything worked' : 'Your portable copy is ready', first: true, sign: wrong.length ? 'warning' : 'check' }, el('p', null, `Copy the folder "${FOLDER}" to a stick or another PC and double-click "Start AI.duino Plus" in it.`), wrong.length ? stepList(wrong) : '');
+        frame({ title: wrong.length ? 'Almost everything worked' : 'Your portable copy is ready', first: true, sign: wrong.length ? 'warning' : 'check' }, el('p', null, `Copy the folder "${FOLDER}" to a stick or another PC and open "Arduino IDE", then "Arduino IDE.exe" in it.`), wrong.length ? stepList(wrong) : '');
         buttons({ back: wrong.length ? begin : null, main: 'Open the folder', cancel: 'Close', go: async () => { await call('show', { folder: target(want.place) }); window.close(); $('gone').hidden = false; } });
         $('page').querySelector('h1').focus();
         return;

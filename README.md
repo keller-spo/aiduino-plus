@@ -70,9 +70,9 @@ For a USB stick, or a PC where you cannot install anything:
 
 1. Start the setup and pick **Make a portable copy**. Nothing on this PC changes.
 2. Zip the folder "AI.duino Plus Portable", copy the zip to the other PC and unpack it there, for example on the desktop.
-3. Double-click **Start AI.duino Plus** in the folder.
+3. Open the folder **Arduino IDE** in it and double-click **Arduino IDE.exe**.
 
-Arduino IDE, the themes, the files for Uno, Nano and Mega, your settings, libraries and sketches are all inside, and it runs on 64 bit Windows. Only temporary files, like a sketch that you did not save, land on the other PC. Local AI is not, the models are too big. Claude Code is a choice: your sign-in is then kept in the folder, so do not give it to others and sign out on a stick that you could lose.
+Arduino IDE, the themes, the files for Uno, Nano and Mega, your settings, libraries and sketches are all inside, and it runs on 64 bit Windows. Only temporary files, like a sketch that you did not save, land on the other PC. Local AI is not, the models are too big, but it can use an Ollama that is already on the PC. Claude Code is a choice: your sign-in is then kept in the folder, so do not give it to others and sign out on a stick that you could lose.
 
 At a school or company, ask first if you may run your own programs. If they are blocked, only the IT team can allow it.
 

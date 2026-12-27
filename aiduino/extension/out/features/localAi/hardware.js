@@ -58,7 +58,10 @@ async function findCards(platform) {
 
 /** Where Ollama puts its models */
 function modelFolder(env = process.env) {
-    return env.OLLAMA_MODELS || path.join(os.homedir(), '.ollama', 'models');
+    if (env.OLLAMA_MODELS) return env.OLLAMA_MODELS;
+    // A portable copy has its own folder of the user. The models of an Ollama on this PC are in the real one.
+    const pc = env.AIDUINO_PC_USER && path.join(env.AIDUINO_PC_USER, '.ollama', 'models');
+    return pc && fs.existsSync(pc) ? pc : path.join(os.homedir(), '.ollama', 'models');
 }
 
 async function freeDisk(folder) {

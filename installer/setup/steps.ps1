@@ -403,10 +403,11 @@ function Install-PortableIde {
     $file = Join-All $Settings 'settings.json'
     if (-not (Test-Path -LiteralPath $file)) { [IO.File]::WriteAllText($file, "{`n  `"arduino.checkForUpdates`": false`n}`n") }
     Write-BoardConfig
-    [IO.File]::WriteAllText((Join-All $Portable 'Start AI.duino Plus.cmd'), "@start `"`" `"%~dp0Arduino IDE\Arduino IDE.exe`" %*`r`n")
+    # Arduino IDE.exe finds the folder "data" by itself (portable.js). Older copies had a .cmd to start it.
+    Remove-Item -LiteralPath (Join-All $Portable 'Start AI.duino Plus.cmd') -Force -ErrorAction SilentlyContinue
     [IO.File]::WriteAllText((Join-All $Portable 'READ ME.txt'), (@(
         'AI.duino Plus, portable copy', '',
-        'Start:   double-click "Start AI.duino Plus".',
+        'Start:   open the folder "Arduino IDE" and double-click "Arduino IDE.exe".',
         'Move:    close Arduino IDE, then copy this whole folder to a stick or another PC. Zip it first, that is much faster.',
         '         Unpack it in a short place like the desktop, because Windows stops at names of 260 characters.',
         'Sketches and libraries are in "Sketches", everything else is in "data".', '',

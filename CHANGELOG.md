@@ -13,6 +13,11 @@
 * Changed: the picture of a design makes room for Claude Code, so nothing important is behind it. New for Chrome Lily, Afterglow, Silver Thorn, Deep Field, Endless Drive, Gel Drop and Tape Deck. Scene Kid, Form School and Squiggle also change their size to fit
 * Added movement: Claude Code slides in and out while the picture moves aside, buttons give way when they are pressed, dialogs and messages come in softly. Off with the calm switch in Themes, or if Windows is set to show no animations
 * Changed Last Call, Chrome Lily, Silver Thorn and Garnet Blossom: smaller name of the sketch, solid buttons and board list, less empty space beside Claude Code
+* Changed: Claude Code and Local AI follow the colours of the original Arduino IDE too (light, dark, or any other theme), with straight edges like the rest of it
+* Changed: the handles for the size are in every look now, and the arrow that puts the side away is a button that can be seen
+* Changed: "Local AI" at the bottom is always there. If it is not in use, a click leads to the models
+* Changed: a portable copy starts with "Arduino IDE.exe", without a .cmd
+* Added: Local AI in a portable copy finds an Ollama that is installed on the PC
 * Fixed: the wheel in the setup jumped back all the time
 * Fixed: the tab of Local AI stayed on the right although Local AI was switched off
 

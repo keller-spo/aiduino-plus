@@ -25,7 +25,7 @@ function Show-Why($folder) {
     Get-ChildItem "$folder\data" -Recurse -Depth 3 -Force -Directory | Select-Object -First 20 | ForEach-Object { "    $($_.FullName.Substring($folder.Length))" }
 }
 function Try-It($folder, $name) {
-    node tools/release/windows-pictures.mjs portable "$folder\Start AI.duino Plus.cmd" $name; if ($LASTEXITCODE) { $script:bad++; Show-Why $folder }
+    node tools/release/windows-pictures.mjs portable "$folder\Arduino IDE\Arduino IDE.exe" $name; if ($LASTEXITCODE) { $script:bad++; Show-Why $folder }
     $yaml = Get-Content "$folder\data\.arduinoIDE\arduino-cli.yaml" -Raw; Check 'the paths belong to this folder' ($yaml.Contains("$folder\data\Arduino15") -and $yaml.Contains("$folder\Sketches")); if ($script:bad) { $yaml }
     Get-Process 'Arduino IDE', 'arduino-language-server', 'arduino-cli', 'clangd', 'serial-discovery', 'mdns-discovery', 'dfu-discovery' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 4
     New-Item -ItemType Directory -Force "$folder\Sketches\Blink" | Out-Null; Set-Content "$folder\Sketches\Blink\Blink.ino" 'void setup() { pinMode(LED_BUILTIN, OUTPUT); } void loop() { digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN)); delay(500); }'

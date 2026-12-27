@@ -78,6 +78,16 @@ async function ask(text, options) {
     await service.ask(text, options);
 }
 
+/** The models. Its page is not there while Local AI is not in use, so that comes first. */
+async function openSetup() {
+    if (!service.option('localAiEnabled')) {
+        await service.setOption('localAiEnabled', true);
+        await vscode.commands.executeCommand('setContext', 'aiduino.localAiHidden', false);
+    }
+    await openSide();
+    await service.openSetup();
+}
+
 /** A click on "Local AI" at the bottom */
 async function openMenu() {
     const on = service.power.state === 'on', { all, card } = service.memory();
@@ -100,11 +110,14 @@ function register(context) {
     service = new LocalAi(context);
     windows = new WindowServer({ service, html });
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 98);
-    status.command = 'aiduino.localAi.menu';
     const sayState = state => {
-        const { all, card } = service.memory(), use = all ? `, uses ${all.toFixed(1)} GB of ${card ? 'graphics ' : ''}memory` : '';
-        [status.text, status.tooltip] = { on: ['$(hubot) Local AI', `On${use}`], starting: ['$(sync~spin) Local AI', 'Starting'], stopping: ['$(sync~spin) Local AI', 'Stopping'], off: ['$(circle-slash) Local AI', 'Off, the memory is free'] }[state];
-        if (service.option('localAiEnabled')) status.show(); else status.hide();
+        const { all, card } = service.memory(), amount = all ? `, uses ${all.toFixed(1)} GB of ${card ? 'graphics ' : ''}memory` : '';
+        [status.text, status.tooltip] = { on: ['$(hubot) Local AI', `On${amount}`], starting: ['$(sync~spin) Local AI', 'Starting'], stopping: ['$(sync~spin) Local AI', 'Stopping'], off: ['$(circle-slash) Local AI', 'Off, the memory is free'] }[state];
+        // Never set up, or switched off: the button stays and leads to the models
+        const use = service.option('localAiEnabled');
+        status.command = use ? 'aiduino.localAi.menu' : 'aiduino.localAi.setup';
+        if (!use) [status.text, status.tooltip] = ['$(hubot) Local AI', 'Not in use. Click to pick a model'];
+        status.show();
         vscode.commands.executeCommand('setContext', 'aiduino.localAiOn', state === 'on' || state === 'starting');
     };
     service.onPower = sayState;
@@ -115,7 +128,7 @@ function register(context) {
         vscode.commands.registerCommand('aiduino.localAi.open', openSide),
         vscode.commands.registerCommand('aiduino.localAi.openTab', openTab),
         vscode.commands.registerCommand('aiduino.localAi.openWindow', openWindow),
-        vscode.commands.registerCommand('aiduino.localAi.setup', async () => { await openSide(); await service.openSetup(); }),
+        vscode.commands.registerCommand('aiduino.localAi.setup', openSetup),
         { dispose: close },
         vscode.commands.registerCommand('aiduino.localAi.menu', openMenu),
         vscode.commands.registerCommand('aiduino.localAi.start', () => service.switchOn()),

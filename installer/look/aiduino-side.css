@@ -70,19 +70,20 @@ html.ai-on #theia-right-content-panel { z-index: 14; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab[id$="aiduino-claude"]:not(.p-mod-current)::before { content: 'Claude Code'; }
 #theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-app-right .p-TabBar-tab[id$="aiduino-local-ai"]:not(.p-mod-current) { left: calc(18px + var(--side-gap) + var(--aiduino-claude)); }
 /* The arrow that puts the panel aside. Nothing is closed, the chats stay as they are. */
-#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current { right: 10px; width: 24px !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current { right: 8px; width: 30px !important; background: color-mix(in srgb, var(--theia-foreground) 11%, transparent) !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current:hover { background: color-mix(in srgb, var(--theia-foreground) 24%, transparent) !important; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current::before {
     content: '\eab6';
     font: normal 16px/1 codicon;
-    color: var(--theia-icon-foreground);
+    color: var(--theia-foreground);
 }
 /* Closed: nothing is left but a small arrow at the edge of the window (made by aiduino-menu.js) */
 #theia-right-content-panel.theia-mod-collapsed { padding: 0; min-width: 1px !important; max-width: 1px !important; opacity: 0; pointer-events: none; }
 #theia-right-content-panel.theia-mod-collapsed .p-TabBar-tab { visibility: hidden; }
 #theia-right-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; min-width: 0 !important; max-width: 0 !important; }
 #aiduino-pull {
-    position: fixed; right: 0; top: 50%; width: 14px; height: 48px; margin-top: -24px; padding: 0; z-index: 20;
-    display: none; place-items: center; border: 0; border-radius: 7px 0 0 7px; background: transparent; color: var(--theia-foreground); opacity: .5; cursor: pointer; transition: opacity .15s, width .15s, background .15s;
+    position: fixed; right: 0; top: 50%; width: 16px; height: 48px; margin-top: -24px; padding: 0; z-index: 20;
+    display: none; place-items: center; border: 0; border-radius: 7px 0 0 7px; background: color-mix(in srgb, var(--theia-foreground) 16%, var(--theia-editor-background)); color: var(--theia-foreground); opacity: .85; cursor: pointer; transition: opacity .15s, width .15s, background .15s;
 }
 body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabBar-content > .p-TabBar-tab) #aiduino-pull { display: grid; }
 #aiduino-pull:hover, #aiduino-pull:focus-visible { opacity: 1; width: 20px; background: var(--theia-editorWidget-background, #8884); outline: none; }
@@ -106,7 +107,7 @@ body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabB
 #theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-local-ai"].p-mod-current):has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-sidepanel-title {
     margin-left: calc(12px + var(--aiduino-claude));
 }
-#theia-right-content-panel .theia-sidepanel-toolbar { padding-right: 34px; }
+#theia-right-content-panel .theia-sidepanel-toolbar { padding-right: 42px; }
 #theia-right-content-panel .theia-sidepanel-toolbar .p-TabBar-toolbar { margin-left: auto; }
 #theia-right-content-panel .p-TabBar-toolbar .item:has(> #__more__) { display: none; }
 
@@ -117,15 +118,19 @@ body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabB
 #theia-main-content-panel .p-TabBar-toolbar .item:has(> [id^="claude-vscode.editor.openLast"]) { display: none !important; }
 
 /* Where panels can be made bigger or smaller: a thin line with a handle. The part of the IDE for this is 0 pixels wide and lies under the panels. */
-html.ai-frame .p-SplitPanel-handle { z-index: 15 !important; --edge: color-mix(in srgb, var(--theia-foreground) 58%, var(--theia-editor-background)); }
-html.ai-frame .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::before, html.ai-frame .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::after { content: ''; position: absolute; display: block; box-sizing: border-box; min-width: 0; min-height: 0; transform: none; transition: background-color .15s, box-shadow .15s; }
-html.ai-frame .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::after { top: 0; left: calc(var(--grab, 14px) * -1 + var(--grab-over, 0px)); width: var(--grab, 14px); height: 100%; cursor: ew-resize; background: none; }
-html.ai-frame .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::before { top: calc(50% - 26px); left: calc(var(--grab, 14px) * -.5 + var(--grab-over, 0px) - 2px); width: 4px; height: 52px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
-html.ai-frame .p-SplitPanel-handle:has(+ #theia-right-content-panel) { --grab: max(12px, calc(var(--aiduino-gap, 5px) - var(--side-near, 0px))); --grab-over: var(--grab); }
-html.ai-frame .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::after { left: 0; top: 0; width: 100%; height: max(10px, var(--aiduino-gap, 5px)); cursor: ns-resize; background: none; }
-html.ai-frame .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::before { left: calc(50% - 26px); top: calc(max(10px, var(--aiduino-gap, 5px)) * var(--edge-at, .5) - 2px); width: 52px; height: 4px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
-html.ai-frame .p-SplitPanel-handle:is(:hover, .p-mod-active)::before { background: var(--theia-focusBorder) !important; box-shadow: 0 0 0 1.5px var(--theia-editor-background), 0 0 0 4px color-mix(in srgb, var(--theia-focusBorder) 40%, transparent) !important; }
-html.ai-frame .p-SplitPanel-handle:has(+ #theia-right-content-panel.theia-mod-collapsed) { visibility: hidden; pointer-events: none; }
+html:root .p-SplitPanel-handle { z-index: 15 !important; --edge: color-mix(in srgb, var(--theia-foreground) 58%, var(--theia-editor-background)); }
+html:root .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::before, html:root .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::after { content: ''; position: absolute; display: block; box-sizing: border-box; min-width: 0; min-height: 0; transform: none; transition: background-color .15s, box-shadow .15s; }
+html:root .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::after { top: 0; left: calc(var(--grab, 14px) * -1 + var(--grab-over, 0px)); width: var(--grab, 14px); height: 100%; cursor: ew-resize; background: none; }
+html:root .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::before { top: calc(50% - 26px); left: calc(var(--grab, 14px) * -.5 + var(--grab-over, 0px) - 2px); width: 4px; height: 52px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
+html:root .p-SplitPanel-handle:has(+ #theia-right-content-panel) { --grab: max(12px, calc(var(--aiduino-gap, 5px) - var(--side-near, 0px))); --grab-over: var(--grab); }
+html:root .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::after { left: 0; top: 0; width: 100%; height: max(10px, var(--aiduino-gap, 5px)); cursor: ns-resize; background: none; }
+html:root .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::before { left: calc(50% - 26px); top: calc(max(10px, var(--aiduino-gap, 5px)) * var(--edge-at, .5) - 2px); width: 52px; height: 4px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
+html:root .p-SplitPanel-handle:is(:hover, .p-mod-active)::before { background: var(--theia-focusBorder) !important; box-shadow: 0 0 0 1.5px var(--theia-editor-background), 0 0 0 4px color-mix(in srgb, var(--theia-focusBorder) 40%, transparent) !important; }
+html:root .p-SplitPanel-handle:has(+ #theia-right-content-panel.theia-mod-collapsed) { visibility: hidden; pointer-events: none; }
+
+/* The original Arduino IDE has no gaps and no round corners, so this side has none either */
+html.aiduino-plain #theia-right-content-panel { --side-gap: 0px; }
+html.aiduino-plain #theia-right-content-panel > .p-BoxPanel { border-width: 0 0 0 1px !important; border-radius: 0; }
 
 /* The panel lies above the design, so it gets a soft shadow and a fine light on its upper edge */
 html.ai-frame #theia-right-content-panel > .p-BoxPanel { border-radius: 12px; box-shadow: 0 10px 30px -10px #0009, 0 2px 6px -2px #0005, inset 0 1px 0 color-mix(in srgb, var(--theia-foreground) 12%, transparent); }

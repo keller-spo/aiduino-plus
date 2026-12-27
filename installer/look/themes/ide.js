@@ -60,10 +60,13 @@
             const quiet = Object.fromEntries(await Promise.all(['light', 'dark'].map(async type => [type, window.AIduinoColours.window(await themes.load(`vscode-${type}`))]))), name = id => id.replace(/\./g, '-');
             const rgb = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)), hex = parts => `#${parts.map(one => Math.round(Math.max(0, Math.min(255, one))).toString(16).padStart(2, '0')).join('')}`, light = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b, mix = (a, b, part) => a.map((one, i) => one + (b[i] - one) * part);
             const type = () => service.getCurrentTheme().type === 'light' ? 'light' : 'dark'; let key = '', made = null;
+            const registry = find(can('getCurrentColor', 'getColors')), current = () => Object.fromEntries(['sideBar.background', 'editor.background', 'foreground', 'editor.foreground', 'focusBorder', 'button.background'].map(id => [id, solid((/^(focusBorder|button)/.test(id) && registry.getCurrentColor('arduino.toolbar.button.background')) || registry.getCurrentColor(id))]));
+            const solid = value => { if (!value || /^#[0-9a-f]{6}/i.test(value)) return value; const parts = value.match(/^rgba?\(([^)]+)\)/)?.[1].split(/[ ,/]+/).map(Number); return parts ? hex(parts.slice(0, 3)) : undefined; };
             function palette() {
-                const now = type(), plain = quiet[now], id = themes.source('ui'), look = id && !/^vscode-/.test(id) && themes.theme(id); if (!look) return plain;
+                const now = type(), plain = quiet[now], id = themes.source('ui') || service.getCurrentTheme().id, look = themes.source('ui') && themes.theme(id); if (/^vscode-/.test(id)) return plain;
                 if (key === `${id}|${now}|${themes.colours.key}`) return made;
-                const own = window.AIduinoColours.window(look), full = value => /^#[0-9a-f]{6}/i.test(value ?? ''), ground = rgb([own['sideBar.background'], own['editor.background'], plain['sideBar.background']].find(full)), text = rgb(themes.legible([own['foreground'], own['editor.foreground'], plain['foreground']].find(full).slice(0, 7), hex(ground), 7));
+                // Without a design: the colours of Arduino IDE itself, or of any other theme that somebody has picked
+                const own = look ? window.AIduinoColours.window(look) : current(), full = value => /^#[0-9a-f]{6}/i.test(value ?? ''), ground = rgb([own['sideBar.background'], own['editor.background'], plain['sideBar.background']].find(full)), text = rgb(themes.legible([own['foreground'], own['editor.foreground'], plain['foreground']].find(full).slice(0, 7), hex(ground), 7));
                 const low = light(rgb(plain['sideBar.background'])), high = light(rgb(plain['foreground'])), end = now === 'light' ? [255, 255, 255] : [0, 0, 0], accent = [own['focusBorder'], own['button.background']].find(full) ?? hex(text);
                 const result = {};
                 for (const [what, value] of Object.entries(plain)) {

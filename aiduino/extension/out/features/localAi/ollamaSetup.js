@@ -25,7 +25,7 @@ const PROGRESS_MS = 200;
 /** Where the program may be */
 function candidates(platform = process.platform, env = process.env) {
     if (platform === 'win32') {
-        return [env.LOCALAPPDATA, env.ProgramFiles].filter(Boolean).flatMap(base => [
+        return [env.LOCALAPPDATA, env.AIDUINO_PC_LOCAL, env.ProgramFiles].filter(Boolean).flatMap(base => [
             path.join(base, 'Programs', 'Ollama', 'ollama app.exe'),
             path.join(base, 'Ollama', 'ollama app.exe'),
             path.join(base, 'Programs', 'Ollama', 'ollama.exe')

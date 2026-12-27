@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
+const { modelFolder } = require('./hardware');
 const { alive, openWindows, readJson, remove } = require('./guard');
 
 const KEEP = '10m';                 // a loaded model stays that long after the last sign of life
@@ -84,7 +85,7 @@ class Power {
             if (!program && !await this.ollama.version()) return false;
             // The program of Arduino IDE can run plain scripts too
             const child = spawn(process.execPath, ['--max-old-space-size=32', path.join(__dirname, 'guard.js'), this.folder, this.ollama.url, program || ''],
-                { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
+                { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, ...process.env.AIDUINO_PC_USER ? { OLLAMA_MODELS: modelFolder() } : {}, ELECTRON_RUN_AS_NODE: '1' } });
             child.on('error', () => { });
             child.unref();
         }

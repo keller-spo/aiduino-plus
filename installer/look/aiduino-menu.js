@@ -14,7 +14,7 @@
     const FILE = ['menubar', '1_file'], GROUP = [...FILE, '2_z_aiduino'];
 
     // ----- The edges of the panels. Only with VS Code Light, VS Code Dark and designs with a frame: Arduino IDE keeps its own look until somebody picks something. -----
-    const show = () => { if (sheet) sheet.disabled = !(window.AIduinoThemes?.mix.base?.startsWith('vscode-') || document.documentElement.classList.contains('ai-frame')); };
+    const show = () => { const edges = !!(window.AIduinoThemes?.mix.base?.startsWith('vscode-') || document.documentElement.classList.contains('ai-frame')); if (sheet) sheet.disabled = !edges; document.documentElement.classList.toggle('aiduino-plain', !edges); };
     show();
 
     // ----- The themes. If a file is missing, Arduino IDE looks as usual. -----
@@ -146,7 +146,7 @@
 
         // "Claude Code" and "Local AI" at the bottom open and close their tab on the right. The button of Anthropic looks for a place that Arduino IDE does not have, and says so every time.
         document.addEventListener('click', event => {
-            const name = /(Claude Code|Local AI)\s*$/.exec(event.target.closest?.('#theia-statusBar .element')?.textContent ?? '')?.[1]; if (!name) return;
+            const name = /(Claude Code|Local AI)\s*$/.exec(event.target.closest?.('#theia-statusBar .element')?.textContent ?? '')?.[1]; if (!name || (name === 'Local AI' && !is('!aiduino.localAiHidden'))) return;
             try {
                 const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget')), side = shell.rightPanelHandler.tabBar, title = [...side.titles].find(one => (name === 'Local AI' ? /aiduino-local-ai/ : /aiduino-claude/).test(one.owner.id)); if (!title) return;
                 event.stopImmediatePropagation(); event.preventDefault();

@@ -17,6 +17,8 @@ if (fs.existsSync(data)) {
     // Documents stays empty. But the board tool of Arduino asks Windows for it and stops if it does not exist.
     for (const folder of [path.join(data, 'Documents'), local, roaming, sketches, boards, settings]) fs.mkdirSync(folder, { recursive: true });
     // Arduino IDE, its tools and the extensions ask for these
+    // An Ollama that is installed on this PC, with its models, can be used by Local AI here too
+    process.env.AIDUINO_PC_LOCAL ??= process.env.LOCALAPPDATA ?? ''; process.env.AIDUINO_PC_USER ??= process.env.USERPROFILE ?? '';
     Object.assign(process.env, { USERPROFILE: data, HOME: data, LOCALAPPDATA: local, APPDATA: roaming, AIDUINO_PORTABLE: root });
     app.setPath('appData', roaming); app.setPath('userData', path.join(roaming, 'arduino-ide')); app.setAppLogsPath(path.join(roaming, 'arduino-ide', 'logs'));
     // The two folders in the settings of the board tool. Everything else in that file stays.

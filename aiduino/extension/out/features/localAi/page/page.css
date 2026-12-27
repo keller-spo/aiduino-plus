@@ -7,6 +7,7 @@
   --raised: color-mix(in srgb, var(--text) 8%, var(--bg));
   --hover: color-mix(in srgb, var(--text) 13%, var(--bg));
   --accent: var(--vscode-button-background, #f6c89f);
+  --accent-text: var(--vscode-textLink-foreground, var(--accent));
   --on-accent: var(--vscode-button-foreground, #141414);
   --accent-hover: var(--vscode-button-hoverBackground, #ffd9b8);
   --focus: var(--vscode-focusBorder, #f6c89f);
@@ -94,12 +95,12 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; m
 .block > div { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-bottom: 1px solid var(--line); color: var(--soft); font-size: 12px; }
 .block > div button { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; color: var(--soft); border-radius: 6px; }
 .block > div button:hover { background: var(--hover); color: var(--text); }
-.block > div .put { color: var(--accent); }
+.block > div .put { color: var(--accent-text); }
 .block > div svg { width: 14px; height: 14px; }
 .block pre { margin: 0; padding: 10px 12px; overflow-x: auto; font: 12.5px/1.55 var(--code); color: var(--vscode-editor-foreground, var(--text)); }
 body.window .block pre { font-size: 13px; }
 .k { color: var(--soft); }
-.f { color: var(--accent); }
+.f { color: var(--accent-text); }
 .n, .s { color: var(--vscode-charts-green, var(--good)); }
 .c { color: var(--soft); font-style: italic; }
 details { color: var(--soft); margin-bottom: 10px; border-left: 2px solid var(--line); padding-left: 10px; }
@@ -143,7 +144,7 @@ textarea::placeholder { color: var(--soft); }
 .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: color-mix(in srgb, var(--text) 3%, var(--bg)); display: flex; flex-direction: column; gap: 6px; }
 .card.best { border-color: var(--accent); }
 .card h3 { margin: 0; font-size: 1.05em; font-weight: 600; }
-.card .badge { color: var(--accent); font-size: 12px; font-weight: 500; }
+.card .badge { color: var(--accent-text); font-size: 12px; font-weight: 500; }
 .card p { margin: 0 !important; }
 .card ul { list-style: none; margin: 2px 0 8px; padding: 0; color: var(--soft); font-size: 12px; }
 .card .button { margin-top: auto; }
@@ -216,7 +217,7 @@ label.card.beside { flex-direction: row; gap: 12px; align-items: flex-start; cur
 .beside b { font-weight: 500; }
 .beside small { display: block; color: var(--soft); font-size: 12px; line-height: 1.5; }
 .proof { color: var(--text) !important; }
-.link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.link { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Pictures in the chat */
 #pictures { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 9px; }
