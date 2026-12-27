@@ -207,7 +207,10 @@
             const code = preferences.get('editor.fontSize', 14), step = size => Math.max(8, Math.min(40, size - Math.sign(event.deltaY)));
             if (event.target.closest('#theia-bottom-content-panel')) { keep(step(outSize ?? code)); for (const one of window.monaco.editor.getEditors()) if (isOutput(one)) dress(one); return; }
             if (!outSize) keep(code);
-            goal = step(goal || code); if (later) return;
+            goal = step(goal || code);
+            // At once, the preferences follow when they are written
+            for (const one of window.monaco.editor.getEditors()) { if (isOutput(one) || !one.getContainerDomNode?.()?.closest?.('#theia-main-content-panel')) continue; const own = editors.get(one); if (own && 'fontSize' in own.set) { own.before.fontSize = goal; dress(one); } else one.updateOptions({ fontSize: goal }); }
+            if (later) return;
             later = setTimeout(() => { const size = goal; later = 0; preferences.set('editor.fontSize', size, 1).finally(() => { if (!later) goal = 0; }); }, 50);
         }, { capture: true, passive: false });
 
