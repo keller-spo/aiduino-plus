@@ -25,13 +25,14 @@ AIduinoThemes.define({
 === vars.css
 @font sora 400 600;
 === art.css
+:root { --ai-out-wrap: 0.38; }
 #ai-art { background: #ece4d0 !important; }
 === codeFont.css
 @font red-hat-mono 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Sora', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 12.500px !important; }
 === frame.css
-html.ai-frame { --aiduino-gap: 18px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 9px; --ai-out-bottom: 4px; } #ai-fs-bars { z-index: 12 !important; }
+html.ai-frame { --edge-right: 12px; --aiduino-gap: 18px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 9px; --ai-out-bottom: 4px; } #ai-fs-bars { z-index: 12 !important; }
 %toolbar { min-height: 78px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 54px !important; margin: 10px 18px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 14px 9px 14px 12px !important; }
 %statusbar { min-height: 32px !important; padding: 0 22px !important; background: #1a1814 !important; } %statusbar * { color: #f6f0e1 !important; }
 @media (max-height: 820px) { %toolbar { min-height: 62px !important; } %toolleft, %toolright { height: 50px !important; margin-top: 4px !important; } #theia-left-right-split-panel { padding: 10px 7px 10px 9px !important; } }

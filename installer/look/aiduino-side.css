@@ -82,7 +82,7 @@ html.ai-on #theia-right-content-panel { z-index: 14; }
 #theia-right-content-panel.theia-mod-collapsed .p-TabBar-tab { visibility: hidden; }
 #theia-right-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; min-width: 0 !important; max-width: 0 !important; }
 #aiduino-pull {
-    position: fixed; right: 0; top: 50%; width: 16px; height: 48px; margin-top: -24px; padding: 0; z-index: 20;
+    position: fixed; right: 0; top: 50%; width: 13px; height: 48px; margin-top: -24px; padding: 0; z-index: 20;
     display: none; place-items: center; border: 0; border-radius: 7px 0 0 7px; background: color-mix(in srgb, var(--theia-foreground) 16%, var(--theia-editor-background)); color: var(--theia-foreground); opacity: .85; cursor: pointer; transition: opacity .15s, width .15s, background .15s;
 }
 body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabBar-content > .p-TabBar-tab) #aiduino-pull { display: grid; }
@@ -146,3 +146,12 @@ html.ai-frame #theia-right-content-panel > .p-BoxPanel { border-radius: 12px; bo
 }
 @keyframes aiduino-fade { from { opacity: 0; } }
 @keyframes aiduino-rise { from { opacity: 0; scale: .96; translate: 0 8px; } }
+
+/* While it slides (aiduino-menu.js) */
+html.aiduino-moving #theia-right-side-panel { min-width: 0 !important; }
+html.aiduino-moving #theia-right-content-panel { min-width: 0 !important; }
+html.aiduino-moving #theia-right-content-panel > .p-BoxPanel { width: var(--aiduino-wide) !important; min-width: 0 !important; }
+html.aiduino-moving #theia-left-right-split-panel > .p-SplitPanel-handle { pointer-events: none; }
+html.aiduino-moving #theia-right-content-panel iframe { pointer-events: none; }
+html.aiduino-moving #aiduino-pull { display: none !important; }
+html.aiduino-behind #theia-right-content-panel { clip-path: inset(-40px 0 -40px -60px); }

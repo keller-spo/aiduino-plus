@@ -1,4 +1,4 @@
-html.ai-frame { --aiduino-gap: 37px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 8px; }
+html.ai-frame { --edge-right: 22px; --aiduino-gap: 37px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 8px; }
 html.ai-frame body { background: transparent !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel) { background: transparent !important; }
 #ai-mn-leather { background: linear-gradient(#0a0303b0, #0a030370 30%, #0a0303a0), #1b0b09 url(leather.webp) center / cover; }
 #ai-mn-frame > div { position: absolute; border: 1px solid transparent; box-sizing: border-box; } #ai-mn-frame > .main { border-image: url(frame-editor.webp) 208 / 104px stretch; } #ai-mn-frame > .bottom { border-image: url(frame-output.webp) 208 / 104px stretch; } #ai-mn-frame > :is(.side, .right) { border-image: url(frame-side.webp) 208 / 104px stretch; }

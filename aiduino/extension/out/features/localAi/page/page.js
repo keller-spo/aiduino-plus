@@ -65,7 +65,7 @@
 
     // ===== SMALL HELPERS =====
 
-    const { el, icon, size, role, fitLine, legend, filterRow, origin, helperRow, searchBox } = makeParts(ICONS);
+    const { el, icon, size, role, fitLine, legend, filterRow, kindRow, origin, helperRow, searchBox } = makeParts(ICONS);
 
     function toast(text, bad) {
         const box = $('toast');
@@ -309,7 +309,8 @@
             state.models.length > 0 && el('h2', null, 'Suggestions while you type'),
             ...helpers.map(model => option(model, model.id === state.suggestModel, () => send({ type: 'useForSuggestions', id: model.id }))),
             state.models.length > 0 && !helpers.length && el('div.off', null, 'No model for them yet. A small one is enough.'),
-            state.together && fitLine(state.together.level, state.together.text, state.together.usage),
+            state.models.length > 0 && el('button.option', { type: 'button', role: 'option', 'aria-selected': !state.withChat, onclick: () => { close(); send({ type: 'filter', name: 'kind', value: state.withChat ? 'suggest' : 'both' }); } }, el('span', null, el('span.name', null, 'Only suggestions, no chat'), el('small', null, 'Frees the memory of the chat model')), !state.withChat && icon('check')),
+            state.withChat && state.together && fitLine(state.together.level, state.together.text, state.together.usage),
             state.models.length > 0 && el('hr'),
             el('button.option', { type: 'button', onclick: () => { close(); send({ type: 'openSetup' }); } }, el('span', null, 'Get or remove models'))
         ].filter(Boolean));
@@ -377,10 +378,13 @@
                 el('button.button', { type: 'button', onclick: () => send({ type: 'stopJob' }) }, 'Stop'))));
     }
 
-    const uses = model => model.looks ? 'Chat with pictures' : model.suggest && !state.setup.helper ? 'Chat and suggestions while you type' : 'Chat';
+    const uses = model => !model.chat ? 'Suggestions while you type' : model.looks ? 'Chat with pictures' : model.suggest && !state.setup.helper ? 'Chat and suggestions while you type' : 'Chat';
     const installed = id => state.models.find(model => model.id === id);
 
     function installButton(model, main) {
+        if (installed(model.id) && !model.chat) {
+            return model.id === state.suggestModel ? el('button.button', { type: 'button', disabled: true }, icon('check'), 'In use') : el('button.button', { type: 'button', onclick: () => send({ type: 'useForSuggestions', id: model.id }) }, 'Use it');
+        }
         if (installed(model.id)) {
             return el('button.button', { type: 'button', onclick: () => { send({ type: 'selectModel', id: model.id, engine: 'ollama' }); send({ type: 'closeSetup' }); } }, icon('check'), 'Installed, chat with it');
         }
@@ -400,6 +404,8 @@
         if (setup.error) box.append(el('div.problem', { role: 'alert', style: 'margin-top:14px' }, icon('warning'), el('div', null, setup.error)));
         box.append(el('div', { id: 'job' }));
 
+        box.append(kindRow(state.withChat, state.withHelper, kind => send({ type: 'filter', name: 'kind', value: kind })));
+        if (!state.withChat) box.append(el('p.soft', null, 'No chat model is loaded, so there is room for a stronger one that completes your code. Ask Claude Code for the rest.'));
         box.append(filterRow(state.filters, filter));
         if (state.warning) box.append(el('div.problem', { style: 'margin-top:14px' }, icon('warning'), el('div', null, state.warning)));
         if (setup.picks.length) {
@@ -408,12 +414,13 @@
             box.append(el(`div.cards${setup.looking ? '.waits' : ''}`, null, setup.picks.map(model => el(`div.card${model.best ? '.best' : ''}`, null,
                 el('span.badge', null, role(model)), el('h3', null, model.url ? webLink(model.name, model.url) : model.name), el('p', null, model.about),
                 el('ul', null, model.proof && el('li.proof', null, model.proof), el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), el('li', null, uses(model)), model.license && el('li', null, model.license)),
-                fitLine(model.level, model.text, model.usage), installButton(model, model.best)))),
-                helperRow({
+                fitLine(model.level, model.text, model.usage), installButton(model, model.best)))));
+            box.append(...[
+                state.withChat && helperRow({
                     helper: setup.helper, on: state.withHelper, change: value => send({ type: 'filter', name: 'helper', value }),
                     installed: state.models.find(model => model.id === state.suggestModel)?.name, single: state.withHelper && setup.picks[0].suggest,
                     only: state.models.some(model => model.chat) && (() => send({ type: 'installHelper' }))
-                }), legend());
+                }), legend()].filter(Boolean));
             if (engine === 'missing') box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
                 ? 'Ollama, the free program that runs the models, is installed along with it. It needs about 4 GB and no administrator rights.'
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
@@ -582,7 +589,7 @@
     $('shade').addEventListener('click', () => document.body.classList.remove('side-open'));
     $('picker').addEventListener('click', () => show('menu'));
     $('open-settings').addEventListener('click', () => show('settings'));
-    $('popout').addEventListener('click', () => send({ type: 'openWindow' }));
+    $('popout').addEventListener('click', () => send({ type: 'openTab' }));
     $('power').addEventListener('click', () => send({ type: 'power', on: state.power !== 'on' }));
     document.addEventListener('mousedown', event => { if (open && !event.target.closest('.popup, #picker, #open-settings')) close(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') { close(); document.body.classList.remove('side-open'); } });

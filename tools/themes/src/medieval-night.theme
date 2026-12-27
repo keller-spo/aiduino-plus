@@ -28,6 +28,7 @@ AIduinoThemes.define({
 @font grenze-gotisch 600;
 :root { --mn-ox: linear-gradient(90deg, #8e2620, #5a1814 70%, #3a100e); --mn-edge: 0 0 0 1px #8a5a2c, 0 0 0 4px #0b0606, 0 0 0 5px #5a3a1e, 0 16px 38px #000d; --mn-brass: linear-gradient(180deg, #f6d08c, #c98a3e 45%, #7d5524 78%, #a87a42); --mn-slot: url(slot.webp) 12 fill / 6px stretch; }
 === art.css
+:root { --ai-out-wrap: 0.62; }
 #ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
 #ai-mn-glow { position: absolute; left: 10%; top: 2%; width: 54%; height: 76%; background: radial-gradient(closest-side, #ff8a3c, #ff6a2a70 42%, transparent); mix-blend-mode: soft-light; -webkit-mask: linear-gradient(90deg, transparent 22%, #000 48%); mask: linear-gradient(90deg, transparent 22%, #000 48%); }
 #ai-mn-air { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -37,7 +38,7 @@ AIduinoThemes.define({
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Grenze', 'Georgia', serif !important; --theia-ui-font-size1: 16.5px !important; --theia-ui-font-size0: 14.5px !important; } body { font-weight: 500; letter-spacing: .01em; }
 === frame.css
-html.ai-frame { --aiduino-gap: 37px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 8px; }
+html.ai-frame { --edge-right: 22px; --aiduino-gap: 37px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 8px; }
 html.ai-frame body { background: transparent !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel) { background: transparent !important; }
 #ai-mn-leather { background: linear-gradient(#0a0303b0, #0a030370 30%, #0a0303a0), #1b0b09 url(leather.webp) center / cover; }
 #ai-mn-frame > div { position: absolute; border: 1px solid transparent; box-sizing: border-box; } #ai-mn-frame > .main { border-image: url(frame-editor.webp) 208 / 104px stretch; } #ai-mn-frame > .bottom { border-image: url(frame-output.webp) 208 / 104px stretch; } #ai-mn-frame > :is(.side, .right) { border-image: url(frame-side.webp) 208 / 104px stretch; }

@@ -12,6 +12,4 @@
         const names = ['side', 'main', 'bottom', 'right'], boxes = tools.layerNode('cd-boxes', { under: true, z: -3, html: names.map(name => `<div class="cd-box ${name}"></div>`).join('') });
         tools.onPlaces(places => names.forEach((name, i) => { const r = places[name], node = boxes.children[i]; node.style.display = r ? '' : 'none'; if (r) put(node, r.x - 9, r.y - 9, r.w + 18, r.h + 18); }));
     });
-    part('ambient', tools => { if (!dragon) return; const life = document.createElement('div'); life.id = 'ai-cd-life'; life.innerHTML = '<i></i><b style="left:47.73%;top:18.45%;--s:14%;--d:-2s"></b><b style="left:69.27%;top:26.12%;--s:15%;--d:-7s"></b><b style="left:42.73%;top:49.89%;--s:13%;--d:-11s"></b><b style="left:66%;top:57.84%;--s:11%;--d:-4.500s"></b><b style="left:41.82%;top:32.36%;--s:9%;--d:-13s"></b>'; dragon.append(life); tools.onDispose(() => life.remove()); });
-    part('extras', tools => { tools.splash('cd-hello', 1900, '<b>Chrome Dragon</b>'); });
 })();

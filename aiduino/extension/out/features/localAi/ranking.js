@@ -70,6 +70,7 @@
      * @returns {{picks: Object[], helper: Object|null, why: string|null}} like recommend() of hub.js
      */
     function match(list, hardware, filters = {}) {
+        if (filters.chat === false) return onlySuggestions(list, hardware, filters);
         const fills = new Map();
         for (const model of list.suggestions.map(read)) if (!fills.has(model.repo)) fills.set(model.repo, model);
         const chat = [...list.chat, ...(list.big || [])].map(read).filter(model => allowed(model, filters) && (!filters.pictures || model.looks) && model.value >= GOOD)
@@ -103,6 +104,20 @@
         return { picks, helper: alone, why: alone ? 'weak' : null };
     }
 
+    /** No model for the chat: all the memory is there for the suggestions, so stronger ones fit */
+    function onlySuggestions(list, hardware, filters) {
+        const all = list.suggestions.map(read).map(model => ({ ...model, chat: false, suggest: true, looks: false, answer: LINE, line: true })).filter(model => allowed(model, filters))
+            .map(model => ({ ...model, ...advisor.rate(model, hardware) })).filter(model => advisor.canSuggest(model) && !advisor.heavy(model, hardware))
+            .map(model => ({ ...model, points: helperPoints(model, model.perSecond) })).sort((a, b) => b.points - a.points || a.sizeGB - b.sizeGB);
+        const picks = [], add = (model, role) => { if (model && picks.length < 3 && !picks.some(pick => pick.repo === model.repo)) picks.push({ ...model, role }); }, [first] = all;
+        add(first, 'suggest'); if (!first) return { picks, helper: null, why: null };
+        add([...all].sort((a, b) => b.value - a.value || b.points - a.points).find(model => model.value > first.value), 'suggestSmart');
+        add(all.find(model => model.seconds <= first.seconds / QUICKER), 'suggestQuick');
+        for (const model of hub.withoutTwins(all)) add(model, 'other');
+        picks[0].best = true;
+        return { picks, helper: null, why: null };
+    }
+
     /** Three clear reasons to pick one, not three times nearly the same */
     function trio(models) {
         const picks = [], [first] = models;
@@ -130,7 +145,7 @@
      * exam: {tested, date}, or without it the search on Hugging Face. offline: the message if there was no connection.
      */
     async function recommend(hardware, getJson, filters = {}, built = null) {
-        const live = async () => hub.recommend(hardware, getJson, filters);
+        const live = async () => filters.chat === false ? { picks: [], helper: null, why: null } : hub.recommend(hardware, getJson, filters);
         let list = await load(getJson, built);
         if (!list) return live();
         let found;
@@ -148,14 +163,14 @@
         }
         const offline = found.picks.concat(found.helper || []).find(model => model.unseen)?.unseen || null;
         const exam = { tested: new Set([...list.chat, ...list.suggestions].map(entry => entry.repo)).size, date: list.date };
-        if (!found.picks.length && !(found.why === 'weak' && !filters.known && !filters.pictures && !filters.uncensored)) {
+        if (filters.chat !== false && !found.picks.length && !(found.why === 'weak' && !filters.known && !filters.pictures && !filters.uncensored)) {
             // Nothing in the list for these filters. Without a connection, that is the answer.
             try { const other = await live(); if (other.picks.length) return other; } catch (error) { if (!found.why) throw error; }
             return { ...found, exam, offline };
         }
         // A PC with much memory can run models that were too big for the machines of the exam. An older list has no estimates for them.
         const room = advisor.budget(hardware);
-        if (!list.big && found.picks.length && !offline && Math.max(room.gpu, room.gpu + room.cpu - 4) > TESTED_GB + 2) {
+        if (filters.chat !== false && !list.big && found.picks.length && !offline && Math.max(room.gpu, room.gpu + room.cpu - 4) > TESTED_GB + 2) {
             try {
                 const other = await hub.recommend(hardware, getJson, { ...filters, helper: found.helper || false });
                 const bigger = other.picks.find(model => model.sizeGB > TESTED_GB && !found.picks.some(pick => pick.name === model.name));

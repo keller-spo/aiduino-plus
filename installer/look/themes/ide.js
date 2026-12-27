@@ -144,9 +144,17 @@
             host.style.setProperty('--ai-code-end', `${edge - 34}px`); all.forEach((n, i) => { if (n > fits && long.length < 400) { const tabs = model.getLineContent(i + 1).match(/^\t*/)[0].length; long.push({ range: new window.monaco.Range(i + 1, Math.max(1, fits - 1 - tabs * (tab - 1)), i + 1, model.getLineMaxColumn(i + 1)), options: { description: 'aiduino-over', inlineClassName: 'ai-over' } }); } });
             if (!strips.has(editor)) strips.set(editor, editor.createDecorationsCollection()); const marks = strips.get(editor), key = long.map(one => `${one.range.startLineNumber}:${one.range.startColumn}:${one.range.endColumn}`).join(); if (marks.key !== key) { marks.key = key; long.length ? marks.set(long) : marks.clear(); }
         }
-        const strips = new WeakMap();
+        const strips = new WeakMap(), wrapped = new WeakMap();
+        // Lines in the output end a bit before the picture and go on in the next line. --ai-out-wrap: which part of the width is free for them.
+        function wrap(editor) {
+            const root = document.documentElement, part = root.classList.contains('ai-art') ? parseFloat(getComputedStyle(root).getPropertyValue('--ai-out-wrap')) || .48 : 0, open = part < .9 && document.querySelector('#theia-right-content-panel')?.offsetWidth > 60, before = wrapped.get(editor), info = editor.getLayoutInfo(); if (info.width < 60) return;
+            if (!part) { if (before) { wrapped.delete(editor); editor.updateOptions(before.own); } return; }
+            const wide = editor.getOption(window.monaco.editor.EditorOption.fontInfo).typicalHalfwidthCharacterWidth, columns = Math.max(36, Math.floor((info.width * part * (open ? .86 : 1) - info.contentLeft) / wide)); if (before?.columns === columns) return;
+            const raw = editor.getRawOptions(); wrapped.set(editor, { columns, own: before?.own ?? { wordWrap: raw.wordWrap ?? 'off', wordWrapColumn: raw.wordWrapColumn ?? 80, wrappingIndent: raw.wrappingIndent ?? 'same' } });
+            editor.updateOptions({ wordWrap: 'bounded', wordWrapColumn: columns, wrappingIndent: 'indent' });
+        }
         function follow(editor) {
-            if (measured.has(editor)) return; let timer = 0; const soon = () => { clearTimeout(timer); timer = setTimeout(() => reach(editor), 140); }; measured.set(editor, soon);
+            if (measured.has(editor)) return; let timer = 0; const soon = () => { clearTimeout(timer); timer = setTimeout(() => { if (stage.moving) soon(); else if (isOutput(editor)) wrap(editor); else reach(editor); }, 140); }; measured.set(editor, soon);
             editor.onDidScrollChange(soon); editor.onDidChangeModelContent(soon); editor.onDidLayoutChange(soon); editor.onDidChangeModel(soon); soon();
         }
         async function editor(ids) {

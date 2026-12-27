@@ -5,10 +5,10 @@
  * Shapes: round chrome rods and stars with long thin rays.
  * Frame: a rod of black chrome around every area. The dragon climbs over it.
  * Letters: Michroma for names, Instrument Sans for the window, Geist Mono for code.
- * Movement: the dragon floats a little, light runs over his chrome, single glints. He reacts to nothing, on purpose.
+ * Movement: none, on purpose.
  * Nobody else would think of:  1. The dragon leaves the code window: over the frame, over Output, almost out of the window.
  *                              2. The frames and buttons are made of the same chrome as he is.
- *                              3. Upload sits in front of a small copy of his star. It turns when you point at it.
+ *                              3. Upload sits in front of a small copy of his star. It stands still.
  * Picture: made by the owner of this project with ChatGPT. See CREDITS.md.
  */
 AIduinoThemes.define({

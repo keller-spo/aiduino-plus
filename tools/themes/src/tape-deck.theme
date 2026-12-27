@@ -27,13 +27,14 @@ AIduinoThemes.define({
 @font space-mono 400 700;
 :root { --td-key: linear-gradient(180deg, #fff8e6, #ead9b8 16%, #dcc79f 80%, #b99e72); --td-stripe: linear-gradient(180deg, #e8842c 0 33%, #b04a16 33% 66%, #5a2f1a 66%); }
 === art.css
+:root { --ai-out-wrap: 0.42; }
 #ai-art { background: #dccaa6 !important; }
 === codeFont.css
 @font space-mono 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Righteous', 'Segoe UI', sans-serif !important; }
 === frame.css
-html.ai-frame { --aiduino-gap: 28px; --aiduino-radius: 16px; --aiduino-line: transparent; --ai-out-left: 20px; --ai-out-right: 20px; --ai-out-bottom: 8px; } #ai-td-case { z-index: 12 !important; }
+html.ai-frame { --edge-right: 32px; --edge-side: 26px; --aiduino-gap: 28px; --aiduino-radius: 16px; --aiduino-line: transparent; --ai-out-left: 20px; --ai-out-right: 20px; --ai-out-bottom: 8px; } #ai-td-case { z-index: 12 !important; }
 %toolbar { position: relative; z-index: 13; min-height: 122px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 72px !important; margin: 24px 26px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 12px 20px 20px !important; }
 %statusbar { position: relative; z-index: 13; min-height: 36px !important; padding: 0 30px 6px !important; background: transparent !important; } #ai-td-tape { position: fixed; z-index: 14 !important; }
 @media (max-height: 820px) { html.ai-frame { --aiduino-gap: 20px; --aiduino-radius: 11px; --ai-out-left: 14px; --ai-out-right: 14px; } %toolbar { min-height: 86px !important; } %toolleft, %toolright { height: 56px !important; margin-top: 14px !important; } #theia-left-right-split-panel { padding: 8px 14px 14px !important; } }

@@ -42,7 +42,7 @@
     const pages = new Map(), turned = new Set(), sizes = new ResizeObserver(() => turned.forEach(listener => listener()));
     /** end: where the letters end, in points from the left of the editor. Answers where the loud part of the picture may start. */
     function code(host, end) {
-        const width = host.clientWidth, old = pages.get(host); if (!width) return old?.edge ?? 0;
+        const width = host.clientWidth, old = pages.get(host); if (!width) return old?.edge ?? 0; if (old && window.AIduinoStage.moving) return old.edge;
         let edge = width < 620 ? width : Math.round(Math.min(width * .70, Math.max(width * .37, end + 34)) / 8) * 8;
         // Shorter lines do not pull the edge back at once, otherwise it would swing with every word
         if (old && old.width === width && edge < old.edge && old.edge - edge < width * .08) edge = old.edge;
@@ -136,7 +136,7 @@
     const sound = { context: null, get() { return sound.context ??= new AudioContext(); } };
 
     window.AIduinoStage = {
-        busy, get rects() { return rects; }, measure: () => { queued = false; on && requestAnimationFrame(() => look(true)); }, now: () => look(true),
+        busy, get rects() { return rects; }, measure: () => { queued = false; on && requestAnimationFrame(() => look(true)); }, now: () => look(true), moving: false, follow: () => look(),
         start() { on = true; asleep(); look(); }, refresh() { look(true); for (const listener of [...wake]) listener(); },
         stop() { on = false; rects = {}; watched.clear(); observer.disconnect(); root.classList.remove('ai-asleep', 'ai-away', 'ai-running', 'ai-success', 'ai-failure'); delete root.dataset.aiBusy; },
         GLSL, code,
@@ -221,7 +221,7 @@
                         const move = to => { if (Math.abs(to - goal) < 2) return; goal = to; const from = right; let time = 0; going?.stop(); if (tools.calm) { right = goal; draw(); return; } going = tools.loop(step => { time = Math.min(1, time + step / .5); right = from + (goal - from) * (1 - (1 - time) ** 4); draw(); return time < 1; }); };
                         // The side says it before it moves (aiduino-menu.js), so the picture moves with it
                         let quiet = 0, later = 0; const settle = () => { const main = rects.main; if (!main || performance.now() < quiet) return; const now = main.x + main.w; if (now > innerWidth - 60) spare = innerWidth - now; move(now); };
-                        tools.on(window, 'aiduino-side', ({ detail }) => { quiet = performance.now() + 650; clearTimeout(later); later = setTimeout(settle, 700); move(innerWidth - spare - (detail ? detail + 4 : 0)); }); tools.onPlaces(settle); tools.onDispose(() => clearTimeout(later));
+                        tools.on(window, 'aiduino-side', ({ detail }) => { if (window.AIduinoStage.moving) { going?.stop(); quiet = performance.now() + 200; right = goal = innerWidth - spare - (detail > 1 ? detail + 4 : 0); draw(); return; } quiet = performance.now() + 650; clearTimeout(later); later = setTimeout(settle, 700); move(innerWidth - spare - (detail ? detail + 4 : 0)); }); tools.onPlaces(settle); tools.onDispose(() => clearTimeout(later));
                     }
                     return { art, canvas, g, draw };
                 },

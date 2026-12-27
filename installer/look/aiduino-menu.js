@@ -24,7 +24,15 @@
             const node = document.createElement('script'); node.src = `./aiduino-themes/${name}`; node.async = false; node.onload = resolve; node.onerror = () => reject(new Error(`${name} is missing`)); document.head.append(node);
         })));
         if (document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
-        window.AIduinoThemes.on(what => { if (what === 'shown') show(); });
+        // Names of sketches as wide as in the original Arduino IDE, whatever letters a design has
+        const names = async () => {
+            const root = document.documentElement, name = document.querySelector('#theia-main-content-panel .p-TabBar-tabLabel, #theia-bottom-content-panel .p-TabBar-tabLabel'); if (!name) return;
+            const { fontFamily, fontStyle, fontWeight, textTransform } = getComputedStyle(name), big = textTransform === 'uppercase', text = big ? 'SKETCH_DEC27A.INO' : 'sketch_dec27a.ino', pen = document.createElement('canvas').getContext('2d');
+            const font = `${fontStyle} ${fontWeight} 13px ${fontFamily}`; await document.fonts.load(font, text).catch(() => { });
+            const wide = font => { pen.font = font; return pen.measureText(text.repeat(4)).width; }, normal = wide("13px 'Open Sans', 'Segoe UI', sans-serif") * (big ? .86 : 1);
+            root.style.setProperty('--ai-name-size', `${Math.max(10, Math.min(15, 13 * normal / wide(font))).toFixed(1)}px`);
+        };
+        window.AIduinoThemes.on(what => { if (what === 'shown') { show(); names(); setTimeout(names, 1500); } });
         window.AIduinoThemes.begin();
         return window.AIduinoThemes;
     })();
@@ -96,36 +104,69 @@
             pull.id = 'aiduino-pull'; pull.type = 'button'; pull.title = 'Open Claude Code and Local AI'; pull.setAttribute('aria-label', pull.title); pull.innerHTML = '<svg viewBox="0 0 8 14"><path d="M6.500 1.500 1.500 7l5 5.500"/></svg>';
             pull.addEventListener('click', () => shell.expandPanel('right')); document.body.append(pull);
             // It comes back as wide as it was. The IDE measures it after it is closed, which gives a size that is too small for a chat.
-            const panel = document.querySelector('#theia-right-content-panel'), closed = () => panel.classList.contains('theia-mod-collapsed'), side = shell.rightPanelHandler; let wide = 380, leaving = null, fitting = false, ready = Promise.resolve();
+            const panel = document.querySelector('#theia-right-content-panel'), closed = () => panel.classList.contains('theia-mod-collapsed'), side = shell.rightPanelHandler; let wide = 380, fitting = false;
             let room = null;
             // Right after opening, the IDE still has the limits of the closed panel. So it is asked again, one after the other, until the size is right.
             // A new size counts from where the edge stands on the screen, so each one waits until the last one is drawn.
             const settled = async () => { let last = -1, same = 0; for (let i = 0; i < 30 && same < 3; i++) { await new Promise(done => requestAnimationFrame(() => setTimeout(done))); const now = side.getPanelSize() ?? 0; same = now === last ? same + 1 : 0; last = now; } };
-            const reach = async () => { if (fitting) return; fitting = true; const goal = wide; try { for (let i = 0; i < 6; i++) { await side.state.pendingUpdate; await settled(); if (closed() || leaving || Math.abs((side.getPanelSize() ?? 0) - goal) < 2) break; await side.setPanelSize(goal); } } finally { fitting = false; room?.(); } };
-            const expand = side.refresh.bind(side); side.refresh = (...all) => { const opens = side.tabBar.currentTitle && closed(); if (opens) side.state.lastPanelSize = wide; const answer = expand(...all); if (opens) ready = reach(); return answer; };
-            const measure = () => { if (closed() || leaving || fitting || side.state.expansion !== 'expanded') return; const now = side.getPanelSize(); if (now && panel.offsetWidth >= 300 && now < innerWidth * .7) wide = now; };
+            const reach = async () => { if (fitting) return; fitting = true; const goal = wide; try { for (let i = 0; i < 6; i++) { await side.state.pendingUpdate; await settled(); if (closed() || motion || Math.abs((side.getPanelSize() ?? 0) - goal) < 2) break; await side.setPanelSize(goal); } } finally { fitting = false; room?.(); } };
+            const expand = side.refresh.bind(side);
+            const measure = () => { if (closed() || motion || fitting || side.state.expansion !== 'expanded') return; const now = side.getPanelSize(); if (now && panel.offsetWidth >= 300 && now < innerWidth * .7) wide = now; };
             new ResizeObserver(() => setTimeout(measure, 60)).observe(panel);
             setTimeout(() => { if (!closed() && panel.offsetWidth < 300) reach(); }, 1500);
 
-            // It slides in and out, and the picture of the design makes room at the same time
-            const root = document.documentElement, still = () => root.classList.contains('ai-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches, ease = 'cubic-bezier(.32, .72, 0, 1)', box = panel.querySelector(':scope > .p-BoxPanel'); const tell = wide => { root.style.setProperty('--side-w', `${wide}px`); window.dispatchEvent(new CustomEvent('aiduino-side', { detail: wide })); }; room = () => tell(closed() ? 0 : fitting ? Math.max(wide, panel.offsetWidth) : panel.offsetWidth);
-            let before = closed();
-            new ResizeObserver(() => { if (!leaving) room(); }).observe(panel);
-            new MutationObserver(() => {
-                if (closed() === before) return; before = closed(); if (!leaving) room();
-                if (before || still()) return;
-                // It finds its size out of sight and comes in when that is done
-                const move = box.animate([{ transform: 'translateX(calc(100% + 24px))' }, { transform: 'none' }], { duration: 460, easing: ease, fill: 'backwards' }); move.pause();
-                Promise.race([ready, new Promise(done => setTimeout(done, 450))]).then(() => move.play());
-            }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+            // It slides in and out. One number moves everything: in each picture the edge, the sketch, the frame and the picture of the design are put where they belong for that width.
+            // What is inside of the side keeps its full width all the time, so the pages in it do not have to be arranged again and again.
+            const root = document.documentElement, still = () => root.classList.contains('ai-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const box = panel.querySelector(':scope > .p-BoxPanel'), inner = [...side.container.layout.widgets ?? []].find(one => one.node === box), split = side.container.parent, stage = () => window.AIduinoStage, tell = wide => window.dispatchEvent(new CustomEvent('aiduino-side', { detail: wide }));
+            room = () => { if (motion) return; const wide = closed() ? 0 : panel.offsetWidth; root.style.setProperty('--side-w', `${wide}px`); tell(wide); };
+            let motion = null, hold = false;
+            const now = (widget, type) => widget?.processMessage({ type, isConflatable: true, conflate: () => true });
+            const resize = side.setPanelSize.bind(side); side.setPanelSize = (...all) => hold ? Promise.resolve() : resize(...all);
+            if (inner) { const hear = inner.processMessage; inner.processMessage = function (message) { if (hold && message.type === 'resize') return; return hear.call(this, message); }; }
+            const put = width => {
+                split.layout.moveHandle([...split.widgets].indexOf(side.container) - 1, split.node.clientWidth - width); now(split, 'update-request');
+                for (const art of document.querySelectorAll('#ai-art, #ai-ed-road')) art.style.setProperty('--side-w', `${width}px`); box.style.transform = rest ? `translateX(${(rest * (1 - Math.min(1, width / wide))).toFixed(1)}px)` : ''; stage()?.follow(); tell(width);
+            };
+            // Its right edge is not the edge of the window, so it has a bit more to go. Where a design has a wide case on the right, it goes behind that.
+            let rest = 0;
+            const begin = () => { hold = true; rest = innerWidth - panel.getBoundingClientRect().right; root.classList.toggle('aiduino-behind', rest > 40); if (rest > 40) rest = 0; else rest += 10; panel.style.setProperty('--aiduino-wide', `${wide - (parseFloat(getComputedStyle(panel).paddingLeft) || 0)}px`); root.classList.add('aiduino-moving'); if (stage()) stage().moving = true; for (const one of [inner, side.container, split]) now(one, 'fit-request'); };
+            const end = () => {
+                hold = false; motion = null; root.classList.remove('aiduino-moving', 'aiduino-behind'); box.style.transform = ''; if (stage()) stage().moving = false; for (const one of [inner, side.container, split]) now(one, 'fit-request');
+                inner?.fit(); room(); for (const art of document.querySelectorAll('#ai-art, #ai-ed-road')) art.style.removeProperty('--side-w'); window.dispatchEvent(new Event('resize'));
+            };
+            /** To this width, from where it is now. The speed at the start is the one of a finger that lets go: quick at once, then soft. */
+            const glide = to => {
+                const from = motion?.at ?? (to ? 0 : panel.offsetWidth), time = to ? 380 : 300; let start = 0; if (!motion) begin();
+                const mine = motion = { to, at: from };
+                return mine.done = new Promise(done => {
+                    const step = at => {
+                        if (motion !== mine) return done(false); start ||= at - 8;
+                        const part = Math.min(1, (at - start) / time), eased = 1 - (1 - part) ** 3.2; mine.at = from + (to - from) * eased; put(Math.max(1, mine.at));
+                        if (part < 1) requestAnimationFrame(step); else done(true);
+                    };
+                    requestAnimationFrame(step); setTimeout(() => { if (motion === mine && document.hidden) done(true); }, 900);
+                });
+            };
+            const open = async () => { if (!await glide(wide)) return; end(); await reach(); room(); };
+            new ResizeObserver(() => room()).observe(panel);
+            side.refresh = (...all) => {
+                if (!side.tabBar.currentTitle || !closed()) return expand(...all);
+                side.state.lastPanelSize = wide; if (still()) { const answer = expand(...all); reach(); return answer; }
+                begin(); const answer = expand(...all); put(1); motion = null; open().catch(error => { console.error('[AI.duino] Right side:', error); if (hold) end(); }); return answer;
+            };
             const collapse = side.collapse.bind(side);
             side.collapse = async () => {
-                if (leaving) return leaving;
-                if (closed() || still()) return collapse();
-                tell(0);
-                const move = box.animate([{ transform: 'none' }, { transform: 'translateX(calc(100% + 24px))' }], { duration: 280, easing: 'cubic-bezier(.4, 0, .7, .2)', fill: 'forwards' });
-                return leaving = (async () => { try { await Promise.race([move.finished, new Promise(done => setTimeout(done, 400))]); await collapse(); } finally { leaving = null; move.cancel(); room(); } })();
+                if (motion && !motion.to) { open(); return; }       // clicked again on the way out: it comes back
+                if (closed() || still() || !inner) return collapse();
+                if (await glide(0)) { await collapse(); end(); }
             };
+            // A click on the handle between the sketch and this side puts it aside, pulling it changes the width
+            split.node.addEventListener('pointerdown', event => {
+                const handle = event.target.closest?.('.p-SplitPanel-handle'); if (event.button || !handle || handle !== split.handles[[...split.widgets].indexOf(side.container) - 1]) return;
+                const { clientX: x, clientY: y } = event, late = performance.now() + 450;
+                document.addEventListener('pointerup', last => { if (Math.hypot(last.clientX - x, last.clientY - y) < 4 && performance.now() < late) setTimeout(() => side.collapse()); }, { capture: true, once: true });
+            }, true);
             // From Claude Code to Local AI and back
             side.tabBar.currentChanged.connect((bar, { previousTitle, currentTitle }) => { if (previousTitle && currentTitle && !closed() && !still()) panel.querySelector('#theia-right-side-panel')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
         } catch { /* the entries in the menus still open them */ }
@@ -141,6 +182,14 @@
                 if (empty) shell.collapsePanel('right'); else side.currentTitle = rest[0];
             } catch (error) { console.error('[AI.duino] Tab of Local AI:', error); }
         };
+        // Local AI as a big tab beside the sketch: the small one goes aside, and comes back when the tab is closed
+        try {
+            const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget'));
+            shell.onDidAddWidget(widget => setTimeout(() => {
+                if (widget.isDisposed || widget.title.label !== 'Local AI' || shell.getAreaFor(widget) !== 'main') return;
+                shell.collapsePanel('right'); widget.disposed.connect(() => shell.expandPanel('right'));
+            }, 250));
+        } catch { /* then both stay */ }
         try { find(can('collapsePanel', 'expandPanel', 'revealWidget')).onDidAddWidget(() => setTimeout(tabs)); } catch { /* then only when it is switched */ }
         tabs();
 

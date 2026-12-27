@@ -28,6 +28,7 @@ AIduinoThemes.define({
 @font-face { font-family: 'AI Bodoni Moda'; font-style: italic; src: url(bodoni.woff2); font-display: block; }
 :root { --lc-ivory: #f3efda; --lc-ink: #07081a; --lc-lemon: #e6df3a; --lc-line: #f3efda8c; --lc-name: italic 400 19px/1.2 'AI Bodoni Moda'; }
 === art.css
+:root { --ai-out-wrap: 0.38; }
 #ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); } #ai-art > .ai-picture::after { content: ''; position: absolute; inset: 0; background: #02031a; opacity: 0; transition: opacity 1.4s; } html.ai-failure #ai-art > .ai-picture::after { opacity: .30; }
 %code { text-shadow: 0 0 3px #05061a, 0 0 5px #05061a; }
 === codeFont.css
@@ -36,7 +37,7 @@ AIduinoThemes.define({
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Jost', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 15px !important; --theia-ui-font-size0: 13px !important; } body { font-weight: 400; }
 === frame.css
-html.ai-frame { --edge-at: .9; --side-near: 9px; --aiduino-gap: 22px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 4px; --ai-out-ground: transparent; }
+html.ai-frame { --edge-right: 12px; --edge-at: .9; --side-near: 9px; --aiduino-gap: 22px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 4px; --ai-out-ground: transparent; }
 html.ai-frame body { background: transparent !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } 
 #ai-lc-world { overflow: hidden; background: #07081a; transition: filter 1.4s; } #ai-lc-world i { position: absolute; background: url(world.webp) 0 0 / 100% 100%; } html.ai-failure :is(#ai-lc-world, #ai-lc-spill) { filter: brightness(.70); }
 #ai-lc-lines > i { position: absolute; height: 1px; background: var(--lc-line); } #ai-lc-lines > b { position: absolute; height: 2px; background: var(--lc-lemon); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); opacity: 0; transition: transform .35s ease-out, opacity 1.1s, background .5s; } #ai-lc-lines.busy > b { opacity: 1; } #ai-lc-lines.blind > b { transition: transform 40s cubic-bezier(.1, .6, .3, 1), opacity .3s; } #ai-lc-lines.bad > b { background: #ff9a7a; }

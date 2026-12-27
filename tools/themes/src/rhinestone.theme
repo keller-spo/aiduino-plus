@@ -27,13 +27,14 @@ AIduinoThemes.define({
 @font quicksand 500 700;
 :root { --rh-metal: linear-gradient(180deg, #fff2f9, #f6a9cf 22%, #d86aa5 49%, #b04a85 51%, #f2a0c9 86%, #ffdcee); --rh-gem: radial-gradient(circle at 32% 26%, #fff 0 12%, transparent 26%), conic-gradient(from 20deg, #fff, #ffc9e4 12%, #e4f1ff 22%, #f59ac8 34%, #fff 45%, #d9c8ff 58%, #ffb3d8 70%, #fff 80%, #f7a3cd 92%, #fff); --rh-sweep: linear-gradient(105deg, transparent 40%, #ffffffb0 50%, transparent 60%); }
 === art.css
+:root { --ai-out-wrap: 0.47; }
 #ai-art { background: #35102b !important; } #ai-rh-butterfly { transition: left .5s cubic-bezier(.32, .72, 0, 1), top .5s cubic-bezier(.32, .72, 0, 1), width .5s cubic-bezier(.32, .72, 0, 1), height .5s cubic-bezier(.32, .72, 0, 1); position: absolute; background: url(butterfly.webp) 50% / 100% 100% no-repeat; }
 === codeFont.css
 @font fira-code 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Quicksand', 'Segoe UI', sans-serif !important; } body { font-weight: 700; }
 === frame.css
-html.ai-frame { --aiduino-gap: 24px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 6px; } #ai-rh-stones { z-index: 12 !important; }
+html.ai-frame { --edge-right: 16px; --aiduino-gap: 24px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 6px; } #ai-rh-stones { z-index: 12 !important; }
 %toolbar { min-height: 72px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 50px !important; margin: 11px 16px 0 !important; padding: 0 14px; background: linear-gradient(180deg, #3d1731e6, #22091be6) !important; border-radius: 25px; box-shadow: 0 0 0 2px #f6a9cf, 0 0 0 3px #7a2d58, 0 6px 14px #0009; } #theia-left-right-split-panel { padding: 13px 12px 18px !important; }
 %statusbar { min-height: 32px !important; padding: 0 20px !important; background: linear-gradient(180deg, #3d1731, #22091b) !important; border-top: 2px solid #f6a9cf !important; }
 @media (max-height: 820px) { html.ai-frame { --aiduino-gap: 17px; --ai-out-left: 9px; --ai-out-right: 9px; } %toolbar { min-height: 58px !important; } %toolleft, %toolright { height: 42px !important; margin-top: 7px !important; } #theia-left-right-split-panel { padding: 9px 9px 12px !important; } }

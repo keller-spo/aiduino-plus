@@ -109,9 +109,9 @@
             const seconds = (model.answer || ANSWER) / perSecond;
             if (load > limit || seconds > SLOWEST) continue;
             const speed = seconds <= FAST ? 'fast' : seconds <= OKAY ? 'okay' : 'slow';
-            if (part) return { fits: true, level: 'orange', on, needsGB, ofGB: ofGB(on), roomy: false, perSecond, seconds, speed, spillGB, onCardGB: room.gpu };
+            if (part) return { fits: true, level: 'orange', on, needsGB, ofGB: ofGB(on), roomy: false, perSecond, seconds, speed, spillGB, onCardGB: room.gpu, ...(model.line && { line: true }) };
             const level = tight ? 'red' : load <= limit * EASY && speed === 'fast' ? 'green' : 'orange';
-            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: load <= limit * EASY, perSecond, seconds, speed, ...(tight && { why: 'memory' }) };
+            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: load <= limit * EASY, perSecond, seconds, speed, ...(model.line && { line: true }), ...(tight && { why: 'memory' }) };
         }
         return { fits: false, level: 'none', why: needsGB <= Math.max(room.gpu, room.cpu) ? 'speed' : 'memory', needsGB };
     }
@@ -204,7 +204,8 @@
     const canSuggest = model => Boolean(model.suggest && model.fits && model.perSecond >= SUGGEST_SPEED);
 
     /** How long people wait: "about 10 s for an answer" */
-    function waiting({ seconds, speed }) {
+    function waiting({ seconds, speed, line }) {
+        if (line) return seconds < 1 ? 'under a second for a suggestion' : `about ${seconds.toFixed(seconds < 3 ? 1 : 0)} s for a suggestion`;
         const text = seconds < 4 ? 'a few seconds' : `about ${seconds < 20 ? Math.round(seconds) : Math.round(seconds / 5) * 5} s`;
         return speed === 'slow' ? `slow, ${text} for an answer` : `${text} for an answer`;
     }

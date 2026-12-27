@@ -1,5 +1,5 @@
 /* The case is drawn by parts.js. The IDE sits on the glass. */
-html.ai-frame { --aiduino-gap: 16px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-top: 38px; --ai-out-left: 44px; --ai-out-right: 44px; --ai-out-bottom: 74px; }
+html.ai-frame { --edge-right: 51px; --edge-side: 50px; --aiduino-gap: 16px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-top: 38px; --ai-out-left: 44px; --ai-out-right: 44px; --ai-out-bottom: 74px; }
 #theia-app-shell, #theia-top-panel, #arduino-toolbar-container, #theia-statusBar { background: transparent !important; border: none !important; } html.ai-frame:not(.ai-art) body { background: #020b05 !important; }
 #theia-top-panel { min-height: 48px !important; } #theia-left-right-split-panel { padding: 0 6px 8px !important; }
 #ai-crt-case { z-index: 30 !important; } #ai-crt-beam { z-index: 12 !important; }

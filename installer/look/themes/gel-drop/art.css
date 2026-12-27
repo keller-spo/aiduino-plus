@@ -1,1 +1,2 @@
+:root { --ai-out-wrap: 0.55; }
 #ai-art { background: #f3f8fc !important; } #ai-art > .ai-picture.ai-slide { -webkit-box-reflect: unset; } #ai-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

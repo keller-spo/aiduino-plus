@@ -26,13 +26,14 @@ AIduinoThemes.define({
 @font pixelify-sans 400 600;
 :root { --gb-up: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf; --gb-down: inset 1px 1px 0 #000, inset -1px -1px 0 #fff, inset 2px 2px 0 #808080, inset -2px -2px 0 #dfdfdf; --gb-in: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff, inset 2px 2px 0 #000, inset -2px -2px 0 #dfdfdf; --gb-bar: linear-gradient(90deg, #000080, #1084d0); --gb-dots: repeating-conic-gradient(#fff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px; }
 === art.css
+:root { --ai-out-wrap: 0.96; }
 #ai-art { background: #008080 !important; } #ai-art > .ai-picture { background: none; }
 === codeFont.css
 @font cousine 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'MS Sans Serif', 'Microsoft Sans Serif', 'AI Pixelify Sans', sans-serif !important; } body { -webkit-font-smoothing: none; }
 === frame.css
-html.ai-frame { --aiduino-gap: 12px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 4px; --ai-out-right: 4px; } #ai-gb-windows { z-index: -1 !important; } html.ai-frame:not(.ai-art) body { background: #008080 !important; }
+html.ai-frame { --edge-right: 8px; --aiduino-gap: 12px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 4px; --ai-out-right: 4px; } #ai-gb-windows { z-index: -1 !important; } html.ai-frame:not(.ai-art) body { background: #008080 !important; }
 %toolbar { min-height: 44px !important; background: #c0c0c0 !important; border: none !important; box-shadow: inset 0 -1px 0 #808080, inset 0 1px 0 #fff; } #arduino-toolbar-container { background: transparent !important; } %toolleft::before { content: ''; width: 3px; height: 28px; margin-right: 6px; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
 #theia-left-right-split-panel { padding: 28px 6px 8px !important; } %bottom { border-top-width: 34px !important; } %statusbar { min-height: 32px !important; padding: 0 4px !important; background: #c0c0c0 !important; box-shadow: inset 0 1px 0 #dfdfdf, inset 0 2px 0 #fff; }
 #ai-gb-task { inset: auto auto 3px 110px !important; height: 25px; display: flex; gap: 4px; align-items: center; font: 13px 'AI Pixelify Sans', sans-serif; color: #000; } #ai-gb-task b { font-weight: 400; min-width: 92px; padding: 5px 10px; box-shadow: var(--gb-down); background: var(--gb-dots); }

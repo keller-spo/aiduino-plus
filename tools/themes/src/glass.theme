@@ -27,6 +27,7 @@ html.ai-frame { --ai-out-ground: transparent; }
 :root { --cl-gloss: linear-gradient(180deg, #ffffffd9 0%, #ffffff7a 48%, #ffffff1f 50%, #ffffff52 100%); --cl-line: #5f8fb4; --cl-sel: linear-gradient(180deg, #f2faff, #d9eefb 49%, #c0e3f8 51%, #d3ecfb); --cl-haze: 0 0 6px #fff, 0 0 12px #fff, 0 0 18px #ffffffc0; }
 @font-face { font-family: 'AI Selawik'; src: url(selawik-400.woff2); font-weight: 400; } @font-face { font-family: 'AI Selawik'; src: url(selawik-600.woff2); font-weight: 600 700; }
 === art.css
+:root { --ai-out-wrap: 0.7; }
 #ai-art { background: #0b4a72; } #ai-art > .ai-picture { background-image: url(art.webp); background-size: cover; background-position: 60% 50%; }
 === codeFont.css
 @font-face { font-family: 'AI Inconsolata'; src: url(inconsolata-400.woff2); font-weight: 400; font-display: block; } @font-face { font-family: 'AI Inconsolata'; src: url(inconsolata-700.woff2); font-weight: 700; font-display: block; }
@@ -34,7 +35,7 @@ html.ai-frame { --ai-out-ground: transparent; }
 :root, body { --theia-ui-font-family: 'AI Selawik', 'Segoe UI', sans-serif !important; }
 === frame.css
 /* The rims of glass are drawn by parts.js */
-html.ai-frame { --cl-rim: 6px; --aiduino-gap: 18px; --aiduino-radius: 3px; --aiduino-line: #1d4f77b0; --ai-out-left: 3px; --ai-out-right: 3px; --ai-out-bottom: 0px; } #ai-cl-rims { z-index: -1 !important; }
+html.ai-frame { --edge-right: 10px; --cl-rim: 6px; --aiduino-gap: 18px; --aiduino-radius: 3px; --aiduino-line: #1d4f77b0; --ai-out-left: 3px; --ai-out-right: 3px; --ai-out-bottom: 0px; } #ai-cl-rims { z-index: -1 !important; }
 #theia-top-panel { min-height: 52px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 9px 9px 9px !important; }
 #theia-left-content-panel { border-radius: 3px; } #theia-main-content-panel { border-radius: 3px; }
 #theia-statusBar { min-height: 34px !important; padding: 0 10px !important; background: transparent !important; border: none !important; }

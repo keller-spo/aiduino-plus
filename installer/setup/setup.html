@@ -31,6 +31,7 @@ p { margin: 0 0 10px; }
 .first .list { margin-top: 24px; text-align: left; }
 footer { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 36px 24px; }
 footer .button { min-width: 104px; padding: 9px 20px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .kinds .button { padding: 6px 14px; } .kinds .chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, #fff); }
 .button { border-radius: 10px; background: #fff; border-color: #d3d9d9; font-weight: 500; }
 .button:hover { background: var(--raised); }
 .button.primary { background: var(--accent); border-color: var(--accent); }
@@ -109,14 +110,14 @@ const KEY = '{{key}}', ICONS = {{icons}}, MODELS = {{models}}.models, BUILT = {{
 const $ = id => document.getElementById(id);
 const call = (route, body) => fetch(`${route}?key=${KEY}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(answer => answer.json());
 
-const { el, icon, size, role, fitLine, filterRow, origin, searchBox } = makeParts(ICONS);
+const { el, icon, size, role, fitLine, filterRow, kindRow, origin, searchBox } = makeParts(ICONS);
 const link = (text, url) => el('a', { href: url, target: '_blank', rel: 'noreferrer' }, text);
 const NAME = 'AI.duino Plus';
 
 let facts, pc, picks, why, helper = null, offer = null, live = { looking: false }, search = null, asking = 0;
 let steps = [], at = 0, touched = false, more = false;
 const filters = { known: false, pictures: false, uncensored: false };
-const want = { mode: 'install', ide: false, boards: false, claude: false, model: null, file: null, helper: true, open: true, start: true, none: false, keep: false };
+const want = { mode: 'install', ide: false, boards: false, claude: false, model: null, file: null, helper: true, chat: true, open: true, start: true, none: false, keep: false };
 
 /** Hugging Face directly, or through the setup if this browser cannot reach it */
 let direct = true;
@@ -255,14 +256,14 @@ async function findPicks() {
     live = { looking: true };
     redraw();
     try {
-        const found = await ranking.recommend(pc, getJson, { ...filters, helper: want.helper ? undefined : false }, BUILT);
+        const found = await ranking.recommend(pc, getJson, { ...filters, helper: want.helper ? undefined : false, chat: want.chat }, BUILT);
         if (mine !== asking) return;        // a filter was clicked in the meantime
         ({ picks, helper, why } = found);
         live = { searched: found.searched, tested: found.tested, exam: found.exam, offline: found.offline };
     } catch (error) {
         if (mine !== asking) return;
         const plain = !filters.pictures && !filters.uncensored;
-        ({ picks, helper, why } = advisor.recommend(pc, plain ? MODELS : [], { helper: want.helper ? undefined : false }));
+        ({ picks, helper, why } = want.chat ? advisor.recommend(pc, plain ? MODELS : [], { helper: want.helper ? undefined : false }) : { picks: [], helper: null, why: null });
         live = { offline: error.message };
     }
     if (want.helper) offer = helper;
@@ -274,7 +275,8 @@ const redraw = () => { if (steps[at] === localAi) localAi(); else if (steps[at] 
 
 /** Counts for the recommendations and for the search */
 function filter(name, value) {
-    if (name === 'helper') want.helper = value; else { filters[name] = value; if (want.model && filters.uncensored !== Boolean(want.model.uncensored)) { want.model = null; touched = false; } }
+    if (name === 'kind') { want.chat = value !== 'suggest'; want.helper = value !== 'chat'; want.model = want.file = null; want.none = want.keep = false; touched = false; offer = null; }
+    else if (name === 'helper') want.helper = value; else { filters[name] = value; if (want.model && filters.uncensored !== Boolean(want.model.uncensored)) { want.model = null; touched = false; } }
     findPicks().then(() => search?.again());
 }
 const choose = (model, file = null) => { want.none = want.keep = false; want.model = model; want.file = file; touched = true; localAi(); };
@@ -320,14 +322,16 @@ function localAi() {
             el('p', null, why === 'disk' ? 'Free some space and start Setup again, or go on without it.' : `Even the smallest model would leave too little memory for Windows. ${online}`)) : '',
         weak ? el('div.hint', null, el('p', null, el('b', null, 'Good enough for suggestions while you type, too weak for a good chat')), el('p', null, online)) : '',
         mine() ? el('div.list.quiet', { role: 'radiogroup', 'aria-label': 'Local AI', style: 'margin-bottom:14px' }, el('label.item', null, el('input', { type: 'radio', name: 'model', checked: want.keep, onchange: leave }), el('div', null, el('b', null, 'Keep it as it is'), el('small', null, 'Your models and your choices stay.')))) : '',
+        none ? '' : kindRow(want.chat, want.helper, kind => filter('kind', kind)),
+        none || want.chat ? '' : el('p.soft', null, 'Without a chat model there is room for a stronger one that completes your code.'),
         none ? '' : filterRow(filters, filter),
-        none ? '' : el(`div.list${live.looking ? '.waits' : ''}`, { role: 'radiogroup', 'aria-label': 'Model for the chat' },
+        none ? '' : el(`div.list${live.looking ? '.waits' : ''}`, { role: 'radiogroup', 'aria-label': 'Model' },
             other && modelRow(want.model, 'Your choice'),
             want.file && fileRow(),
             picks.map(model => modelRow(model, role(model))),
             nothing && !weak && !live.looking && el('div.item', null, el('div', null, el('b', null, 'No model with these filters fits this PC'), el('small', null, 'Untick one of them, or go on without local AI.'))),
             weak && offer && modelLess(),
-            !weak && helperPart()),
+            !weak && want.chat && helperPart()),
         none ? '' : el('p.soft', { 'aria-live': 'polite', style: 'margin-top:8px' }, state),
         want.model || second() || want.file ? el('label.item', { style: 'margin-top:8px' }, el('input', { type: 'checkbox', checked: want.start, onchange: event => { want.start = event.target.checked; } }), el('div', null, el('b', null, 'Start it together with Arduino IDE'), el('small', null, 'It ends when you close Arduino IDE. You can also stop it at any time to free the memory, for a game for example.'))) : '',
         more ? [searchPart(), el('p', { style: 'margin-top:16px' }, el('button.button', { type: 'button', onclick: pickFile }, icon('folder'), 'My own .gguf file'))]
@@ -398,7 +402,7 @@ function ready() {
     line('Themes', lookFits() ? 'Arduino IDE keeps its own look. The others are in the File menu: Appearance.' : !facts.ide.writable ? 'Cannot be added, because Arduino IDE was installed for all users of this PC.' : `Cannot be added, because they are made for Arduino IDE ${facts.lookVersion}.`);
     if (want.claude) line('Claude Code', claude.code ? 'Copied from your VS Code' : 'Large download');
     if (want.boards) line('Files for Uno, Nano and Mega', '', 0.05);
-    if (want.model) line(`Local AI: ${want.model.name}`, second() || !advisor.canSuggest(want.model) ? 'For the chat' : 'For the chat and for suggestions while you type', want.model.sizeGB);
+    if (want.model) line(`Local AI: ${want.model.name}`, want.model.chat === false ? 'For suggestions while you type' : second() || !advisor.canSuggest(want.model) ? 'For the chat' : 'For the chat and for suggestions while you type', want.model.sizeGB);
     if (want.file) line(`Local AI: ${want.file.name}`, 'Your own file. Ollama makes a copy of it.');
     if (second()) line(`Local AI: ${helper.name}`, 'For suggestions while you type', helper.sizeGB);
     if (want.keep) line('Local AI', 'Stays as it is');
@@ -417,7 +421,7 @@ async function install() {
     logged = 0;
     const answer = await call('install', portable() ? { portable: target(want.place), useLocal: false, start: false, boards: want.boards, claude: want.claude, look: true } : want.mode === 'remove' ? { remove: true, claude: Boolean(want.dropClaude) } : {
         useLocal: want.keep ? null : !want.none, start: want.start, ide: want.ide, boards: want.boards, claude: want.claude, look: lookFits(),
-        model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model), repo: model.repo || '', parts: model.parts || [] },
+        model: model && { id: model.id, name: model.name, chat: model.chat !== false, suggest: !second() && advisor.canSuggest(model), repo: model.repo || '', parts: model.parts || [] },
         helper: second() ? { id: helper.id, name: helper.name, repo: helper.repo || '', parts: helper.parts || [] } : null,
         file: file && { path: file.path, chat: file.chat, suggest: file.suggest }
     });

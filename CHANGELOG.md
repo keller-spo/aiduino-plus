@@ -18,6 +18,14 @@
 * Changed: "Local AI" at the bottom is always there. If it is not in use, a click leads to the models
 * Changed: a portable copy starts with "Arduino IDE.exe", without a .cmd
 * Added: Local AI in a portable copy finds an Ollama that is installed on the PC
+* Changed: Claude Code and Local AI slide as one piece with the sketch and the picture, without waiting or jumping
+* Added: a click on the handle beside Claude Code puts it aside, pulling it still changes the width
+* Added to Local AI: "Only suggestions". Without a chat model there is room for a stronger one that completes your code. Back to both, and smaller ones are recommended again
+* Changed: Local AI opens big as a tab inside Arduino IDE, not in a browser window
+* Changed all designs: less empty space at the right edge, and the name of the sketch is as big as in the original Arduino IDE
+* Changed: long lines in the output go on in the next line before they reach the picture
+* Changed: the Themes tab shows all designs at once, without loading while you scroll
+* Changed Chrome Dragon: nothing moves any more
 * Fixed: the wheel in the setup jumped back all the time
 * Fixed: the tab of Local AI stayed on the right although Local AI was switched off
 

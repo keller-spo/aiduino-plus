@@ -28,13 +28,14 @@ AIduinoThemes.define({
 @font mr-dafoe 400;
 :root { --ed-chrome: linear-gradient(180deg, #ffffff 0, #b9d8ff 14%, #6fa0e8 34%, #2b3a86 48%, #2a0b3a 50%, #8a2f7a 62%, #ff9ad0 80%, #ffe9c8 94%, #fff); --ed-chrome-side: linear-gradient(90deg, #fff, #9fc4f8 20%, #3b4c9c 48%, #2a0b3a 52%, #b04a94 78%, #ffe0d0); }
 === art.css
+:root { --ai-out-wrap: 0.5; }
 #ai-art { background: #1c0a33 !important; } #ai-ed-road { z-index: -2 !important; overflow: hidden; clip-path: inset(62% 0 0 0); } #ai-ed-road div { translate: calc(var(--side-w, 0px) * -.5) 0; transition: translate .5s cubic-bezier(.32, .72, 0, 1); position: absolute; left: -60%; right: -60%; top: 62%; height: 130%; transform: perspective(46vh) rotateX(74deg); transform-origin: 50% 0; overflow: hidden; } #ai-ed-road i { position: absolute; left: 0; right: 0; top: -120px; bottom: 0; background: linear-gradient(180deg, transparent 0 116px, #ff4fd0 116px 120px) 0 0 / 100% 120px, linear-gradient(90deg, transparent 0 116px, #ff4fd0 116px 120px) 50% 0 / 120px 100%; filter: drop-shadow(0 0 6px #ff4fd0); will-change: transform; } #ai-ed-road::after { content: ''; position: absolute; left: 0; right: 0; top: 62%; height: 22%; background: linear-gradient(180deg, #3a0f52, #3a0f5200); }
 === codeFont.css
 @font fira-code 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Exo 2', 'Segoe UI', sans-serif !important; } body { font-weight: 500; }
 === frame.css
-html.ai-frame { --aiduino-gap: 24px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 6px; } #ai-ed-chrome { z-index: 12 !important; }
+html.ai-frame { --edge-right: 18px; --aiduino-gap: 24px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 6px; } #ai-ed-chrome { z-index: 12 !important; }
 %toolbar { min-height: 72px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 50px !important; margin: 10px 14px 0 !important; padding: 0 20px; background: linear-gradient(#1c0a33, #1c0a33) padding-box, var(--ed-chrome) border-box !important; border: 4px solid transparent; box-sizing: border-box; transform: skewX(-14deg); box-shadow: 0 0 18px #ff4fd060; } %toolleft > *, %toolright > * { transform: skewX(14deg); } #theia-left-right-split-panel { padding: 13px 12px 18px !important; }
 %statusbar { min-height: 32px !important; padding: 0 22px !important; background: linear-gradient(180deg, #2a0b3ae6, #120622e6) !important; border-top: 1px solid #ff4fd0 !important; box-shadow: 0 -4px 18px #ff4fd050; }
 @media (max-height: 820px) { html.ai-frame { --aiduino-gap: 17px; --ai-out-left: 9px; --ai-out-right: 9px; } %toolbar { min-height: 58px !important; } %toolleft, %toolright { height: 44px !important; margin-top: 6px !important; } #theia-left-right-split-panel { padding: 9px 9px 12px !important; } }

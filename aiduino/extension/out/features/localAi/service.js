@@ -140,7 +140,7 @@ class LocalAi {
         await this.refresh();
         if (!this.setup.hardware) await this.checkPc();
         const own = this.models.filter(model => model.engine === 'ollama'), chat = own.find(model => model.id === this.currentModel()?.id), small = own.find(model => model.id === this.suggestModel());
-        const list = small && small !== chat && this.together?.level === 'none' ? [small] : [chat, small].filter(Boolean);
+        const list = small && !this.withChat() ? [small] : small && small !== chat && this.together?.level === 'none' ? [small] : [chat, small].filter(Boolean);
         return [...new Set(list)].map(model => ({ id: model.id, options: model === small ? fim.loadOptions() : { num_ctx: this.settings().context } }));
     }
 
@@ -210,7 +210,7 @@ class LocalAi {
             model: model && { id: model.id, engine: model.engine },
             suggestModel: this.suggestModel(),
             together: this.together || null,
-            filters: this.filters(), withHelper: this.withHelper(),
+            filters: this.filters(), withHelper: this.withHelper(), withChat: this.withChat(),
             groups: this.store.groups(this.sketchFolder()),
             chat: this.chat && { id: this.chat.id, title: this.chat.title, sketch: this.chat.sketch, messages: this.chat.messages },
             busy: Boolean(this.running),
@@ -262,15 +262,37 @@ class LocalAi {
         return this.known.get('localAi.withHelper', true);
     }
 
+    /** false: only suggestions while you type, no model for the chat */
+    withChat() {
+        return this.known.get('localAi.withChat', true);
+    }
+
     filters() {
         return { ...FILTERS, ...this.known.get('localAi.filters', {}) };
     }
 
     async setFilter(name, value) {
+        if (name === 'kind') return this.setKind(value);
         if (name === 'helper') await this.known.update('localAi.withHelper', Boolean(value));
         else if (name in FILTERS) await this.known.update('localAi.filters', { ...this.filters(), [name]: Boolean(value) });
         else return;
         this.sendState();
+        await this.findPicks();
+    }
+
+    /** both, chat or suggest. The best installed model for the suggestions is another one if it has the memory for itself. */
+    async setKind(kind) {
+        const chat = kind !== 'suggest', before = this.withChat();
+        await this.known.update('localAi.withChat', chat);
+        if (chat) await this.known.update('localAi.withHelper', kind === 'both');
+        const worth = new Map((this.built?.suggestions || []).map(ranking.read).map(model => [model.id, model.value])), pc = this.setup.hardware, main = this.currentModel();
+        const can = this.models.filter(model => model.engine === 'ollama' && model.suggest && (!pc || !model.sizeGB || (chat && main && main.id !== model.id ? advisor.rateBoth(main, model, pc).fits : advisor.rate({ ...model, installed: true }, pc).fits)));
+        const [best] = can.sort((a, b) => (worth.get(b.id) ?? 0) - (worth.get(a.id) ?? 0) || (b.sizeGB || 0) - (a.sizeGB || 0));
+        if (chat !== before && best && best.id !== this.suggestModel()) await this.setSuggestModel(best.id);
+        this.rateModels();
+        this.sendState();
+        // What is not needed any more leaves the memory
+        if (chat !== before && this.power.state === 'on') { await this.power.stop(); await this.switchOn(); }
         await this.findPicks();
     }
 
@@ -317,7 +339,7 @@ class LocalAi {
         const chat = this.currentModel();
         this.together = null;
         let processor = false;
-        if (chat?.engine === 'ollama' && helper && chat.id !== helper.id) {
+        if (this.withChat() && chat?.engine === 'ollama' && helper && chat.id !== helper.id) {
             const result = advisor.canHoldTwo(pc) ? advisor.rateBoth(details(chat), details(helper), pc) : { fits: false, level: 'none', why: 'both' };
             processor = result.level !== 'none' && result.on === 'gpu' && result.helperOn === 'cpu';
             this.together = { level: result.level, usage: advisor.usage(result), text: result.level === 'none' ? 'Not enough memory for both at once. They take turns, and each change takes seconds.' : 'Both stay in memory and work at the same time' };
@@ -334,7 +356,7 @@ class LocalAi {
         pc.ollama = this.engine === 'running' || this.engine === 'installed';
         this.setup.hardware = pc;
         this.rateModels();
-        const { picks, helper, why } = advisor.recommend(pc, CATALOG, { helper: this.wantedHelper() });
+        const { picks, helper, why } = this.withChat() ? advisor.recommend(pc, CATALOG, { helper: this.wantedHelper() }) : { picks: [], helper: null, why: null };
         Object.assign(this.setup, { parts: advisor.describeHardware(pc), why, oldDriver: pc.gpus.some(gpu => gpu.note === 'driver') });
         // Until Hugging Face has answered, and if it does not
         if (!this.setup.searched) this.showPicks(picks, helper);
@@ -373,7 +395,7 @@ class LocalAi {
         setup.looking = true;
         this.sendState();
         try {
-            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper() }, this.built);
+            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper(), chat: this.withChat() }, this.built);
             if (mine !== this.asking) return;       // a filter was clicked in the meantime
             this.showPicks(picks, helper);
             Object.assign(setup, { searched: searched || exam?.tested, tested, exam, offline, why });
@@ -460,7 +482,7 @@ class LocalAi {
     async install(id) {
         const model = this.offered.get(id);
         if (!model) return;
-        const helper = this.withHelper() && !this.helper()?.installed && this.found.helper?.id !== id ? this.found.helper : null;
+        const helper = model.chat && this.withHelper() && !this.helper()?.installed && this.found.helper?.id !== id ? this.found.helper : null;
         const all = [model, helper].filter(Boolean);
         let ready = 0;
         await this.job(`Installing ${model.name}`, async options => {
@@ -476,7 +498,7 @@ class LocalAi {
         // Also if only the first one is done: it can be used
         const { error } = this.setup;
         if (ready > 1) await this.setSuggestModel(helper.id);
-        await this.useNewModel(id, model.name, { chat: model.chat, suggest: !helper && model.suggest && this.quickEnough(model), helper: ready > 1 ? helper.name : '' });
+        await this.useNewModel(id, model.name, { chat: model.chat, suggest: !helper && model.suggest && this.quickEnough(model), force: !model.chat, helper: ready > 1 ? helper.name : '' });
         if (error) { this.setup.error = error; this.sendState(); }
     }
 
@@ -803,7 +825,7 @@ class LocalAi {
             case 'addFile': await this.addFile(message); break;
             case 'removeModel': await this.removeModel(message.id); break;
             case 'useForSuggestions': await this.setSuggestModel(message.id); this.sendState(); break;
-            case 'openWindow': await vscode.commands.executeCommand('aiduino.localAi.openWindow'); break;
+            case 'openTab': await vscode.commands.executeCommand('aiduino.localAi.openTab'); break;
             case 'openLink':
                 if (/^https:\/\//.test(message.url)) await vscode.env.openExternal(vscode.Uri.parse(message.url));
                 break;

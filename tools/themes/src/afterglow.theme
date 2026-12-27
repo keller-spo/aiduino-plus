@@ -26,13 +26,14 @@ AIduinoThemes.define({
 === vars.css
 :root { --ag-smoke: #0c0f1599; --ag-solid: #12161ef5; --ag-rim: conic-gradient(from 75deg, #ff8c3c, #f32a1c 50deg, #f32a1c80 85deg, transparent 125deg 335deg, #ff8c3c80); --ag-ring: conic-gradient(from 75deg, #ff8c3c, #f32a1c 180deg, #ff8c3c); }
 === art.css
+:root { --ai-out-wrap: 0.5; }
 #ai-art { background: #11131b !important; } #ai-art > .ai-picture > i { background: url(art.webp) left center / cover no-repeat; }
 === codeFont.css
 @font jetbrains-mono 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Jetbrains Mono', 'Consolas', monospace !important; --theia-ui-font-size1: 13px !important; --theia-ui-font-size0: 12px !important; }
 === frame.css
-html.ai-frame { --edge-at: .9; --side-near: 2px; --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 10px; --ai-out-right: 10px; --ai-out-bottom: 6px; --ai-out-ground: transparent; }
+html.ai-frame { --edge-right: 10px; --edge-at: .9; --side-near: 2px; --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 10px; --ai-out-right: 10px; --ai-out-bottom: 6px; --ai-out-ground: transparent; }
 html.ai-frame:not(.ai-art) body { background: #0e1118 !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } 
 #ai-ag-line > i { position: absolute; height: 1px; background: linear-gradient(90deg, #5f8a8659 60%, transparent); }
 %toolbar { position: relative; z-index: 13; min-height: 76px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 48px !important; margin: 16px 14px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 8px 0 14px 10px !important; }

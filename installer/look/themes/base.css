@@ -70,9 +70,20 @@ html.ai-tint-selection .monaco-editor .selected-text { filter: url(#ai-tint-sele
 /* Pictures behind the whole window make room for Claude Code. --side-w is how wide it is, 0 when it is put aside (aiduino-menu.js).
    ai-aside: moves over by all of it. ai-glide: moves over by half (or --glide), for pictures that fill the window. Its second <i> goes on behind the edge, mirrored. */
 #ai-art > .ai-picture:is(.ai-aside, .ai-glide, .ai-slide) { transition: translate .5s cubic-bezier(.32, .72, 0, 1); }
+html.aiduino-moving :is(#ai-art > .ai-picture, #ai-ed-road div) { transition: none !important; }
 #ai-art > .ai-picture.ai-aside { translate: calc(var(--side-w, 0px) * -1) 0; }
 #ai-art > .ai-picture.ai-glide { background: none; translate: calc(var(--side-w, 0px) * -1 * var(--glide, .5)) 0; }
 #ai-art > .ai-picture.ai-glide > i { position: absolute; inset: 0; } #ai-art > .ai-picture.ai-glide > i + i { left: 100%; right: -100%; transform: scaleX(-1); }
 /* ai-slide: the same for pictures that a design draws by itself. Behind the edge it goes on as in a mirror. */
 #ai-art > .ai-picture.ai-slide { translate: calc(var(--side-w, 0px) * -1 * var(--glide, .5)) 0; -webkit-box-reflect: right; }
 html.ai-own #ai-art > .ai-picture { translate: none !important; -webkit-box-reflect: unset !important; }
+
+/* The right edge. --edge-right: from the sketch with its frame to the edge of the window. --edge-side: the same for Claude Code, which has no frame and goes closer. */
+html.ai-frame { --edge-more: calc(var(--edge-right, 12px) - var(--edge-side, 8px)); }
+html.ai-frame #theia-left-right-split-panel { padding-right: max(0px, calc(var(--edge-right, 12px) - var(--ai-out-right, 0px))) !important; }
+html.ai-frame #theia-right-content-panel { translate: var(--edge-more) 0; --side-gap: max(0px, calc(max(7px, calc(var(--aiduino-gap, 5px) - var(--side-near, 0px))) - var(--edge-more))); }
+
+/* The name of the sketch is as big as in the original Arduino IDE, in the letters of the design. aiduino-menu.js works the size out, because 13px of a wide font are a lot bigger than 13px of a narrow one. */
+html.ai-on #theia-app-shell :is(#theia-main-content-panel, #theia-bottom-content-panel) .p-TabBar-tab .p-TabBar-tabLabel { font-size: var(--ai-name-size, 13px) !important; line-height: 1.4 !important; }
+/* Claude Code goes further to the right than the panels do, so nothing may cut it off there */
+html.ai-frame #theia-left-right-split-panel { overflow: visible !important; contain: none !important; }

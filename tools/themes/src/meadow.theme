@@ -27,6 +27,7 @@ AIduinoThemes.define({
 @font varela-round 400;
 :root { --mw-blue: linear-gradient(180deg, #0a52d8 0, #3f8cff 4%, #1c6bf0 12%, #0a55df 40%, #0a55df 82%, #0b4bc4 92%, #0a3a9c 100%); --mw-green: linear-gradient(180deg, #6fbb4e 0, #4da32c 14%, #3c9420 50%, #2f8216 82%, #3f9c25 100%); }
 === art.css
+:root { --ai-out-wrap: 0.4; }
 #ai-art { background: #5c9fe0 !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
 #ai-mw-hills { position: absolute; left: 34%; right: 0; top: 76.500%; bottom: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, transparent, #000 9%); } #ai-mw-hills i { position: absolute; top: -20%; width: 62%; height: 130%; border-radius: 50%; background: radial-gradient(closest-side, #04250a8c, #04250a50 55%, transparent); mix-blend-mode: multiply; animation: mw-shade 95s linear infinite; } #ai-mw-hills i + i { width: 40%; height: 90%; top: 20%; animation-duration: 140s; animation-delay: -60s; } @keyframes mw-shade { from { left: -70%; } to { left: 110%; } }
 === codeFont.css
@@ -34,7 +35,7 @@ AIduinoThemes.define({
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Varela Round', 'Trebuchet MS', sans-serif !important; }
 === frame.css
-html.ai-frame { --aiduino-gap: 12px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 3px; --ai-out-right: 3px; } #ai-mw-windows { z-index: -1 !important; }
+html.ai-frame { --edge-right: 8px; --aiduino-gap: 12px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 3px; --ai-out-right: 3px; } #ai-mw-windows { z-index: -1 !important; }
 %toolbar { min-height: 48px !important; border: none !important; background: linear-gradient(180deg, #fdfcf7, #ece9d8 60%, #dad6bf) !important; box-shadow: inset 0 -1px 0 #aca88f, 0 2px 5px #0006; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 34px 8px 10px !important; } %bottom { border-top-width: 38px !important; }
 %statusbar { min-height: 32px !important; padding: 0 12px 0 116px !important; background: linear-gradient(180deg, #3168d5 0, #4993ff 6%, #245edb 12%, #245edb 82%, #1b46a8 100%) !important; } #ai-mw-start { inset: auto auto 0 0 !important; width: 108px; height: 32px; display: grid; place-items: center; font: italic 700 18px 'AI Varela Round', sans-serif; color: #fff; text-shadow: 1px 2px 2px #0008; border-radius: 0 12px 12px 0; background: radial-gradient(90% 70% at 40% 0, #ffffff66, transparent), var(--mw-green); box-shadow: inset -4px -3px 6px #1b5a08, inset 0 2px 2px #ffffff80, 3px 0 6px #0006; z-index: 14 !important; }
 @media (max-height: 820px) { html.ai-frame { --aiduino-gap: 8px; } #theia-left-right-split-panel { padding: 27px 5px 6px !important; } %bottom { border-top-width: 31px !important; } }

@@ -18,18 +18,19 @@ window.AIduinoGallery = node => {
     for (const name of ['All', 'Favourites', ...new Set(designs.map(theme => theme.group))]) chips.append(make('button', { className: 'aig-chip', textContent: name, ariaPressed: String(name === group), onclick: event => { group = name; for (const chip of chips.querySelectorAll('.aig-chip')) chip.ariaPressed = String(chip === event.currentTarget); cards(); } }));
     const simple = make('div', { className: 'aig-cards aig-simple' }); inside.append(make('div', { className: 'aig-top' }, make('h1', { textContent: 'Themes' }), back), simple, make('h2', { textContent: `${designs.length} designs` }), chips, grid);
 
-    // ----- Cards. The previews are only alive while they can be seen. -----
+    // ----- Cards. Each one is a finished picture (folder cards, made by tools/themes/cards.py), all of them are read at once. Only the card under the mouse comes alive. -----
     const scale = view => { const frame = view.querySelector('iframe'); if (frame) frame.style.transform = `scale(${view.clientWidth / 960})`; };
     const size = new ResizeObserver(entries => { for (const entry of entries) scale(entry.target); }); undo.push(() => size.disconnect());
-    const seen = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) { const frame = target.querySelector('iframe'); if (isIntersecting && !frame) { const next = make('iframe', { src: `${themes.home}preview.html#${target.dataset.id}`, tabIndex: -1, title: '' }); target.prepend(next); scale(target); } else if (!isIntersecting && frame) frame.remove(); } }, { root, rootMargin: '300px' }); undo.push(() => seen.disconnect());
-    const ready = event => { const id = event.data?.aiduinoPreview; if (id && views.has(id)) views.get(id).querySelector('iframe')?.classList.add('ready'); }; addEventListener('message', ready); undo.push(() => removeEventListener('message', ready));
+    const live = (view, on) => { const frame = view.querySelector('iframe'); if (on && !frame) { view.append(make('iframe', { src: `${themes.home}preview.html#${view.dataset.id}`, tabIndex: -1, title: '' })); scale(view); } else if (!on) frame?.remove(); };
+    const ready = event => { const id = event.data?.aiduinoPreview; if (id && views.has(id)) { const frame = views.get(id).querySelector('iframe'); frame?.classList.add('ready'); frame?.contentWindow?.postMessage({ play: true }, '*'); } }; addEventListener('message', ready); undo.push(() => removeEventListener('message', ready));
     function card(theme) {
         const view = make('div', { className: 'aig-view' }); view.dataset.id = theme.id ?? 'original'; views.set(view.dataset.id, view);
-        const say = play => view.querySelector('iframe')?.contentWindow?.postMessage({ play }, '*'); let timer = 0;
+        const picture = make('img', { alt: '', draggable: false, decoding: 'async', src: `${themes.home}cards/${view.dataset.id}.webp` }); picture.onerror = () => { picture.remove(); live(view, true); }; view.append(picture);
+        let timer = 0;
         const heart = make('button', { className: 'aig-heart', textContent: '♥', title: 'Favourite', onclick: event => { event.stopPropagation(); const now = themes.favourites.get(); themes.favourites.set(now.includes(theme.id) ? now.filter(id => id !== theme.id) : [...now, theme.id]); } });
         const use = () => themes.apply({ base: theme.id, layers: {}, art: {} });
-        const one = make('div', { className: 'aig-card', tabIndex: 0, title: `Use ${theme.name}`, onclick: use, onkeydown: event => { if (event.target === one && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); use(); } }, onpointerenter: () => { timer = setTimeout(() => say(true), 250); }, onpointerleave: () => { clearTimeout(timer); say(false); } }, view, heart, make('div', { className: 'aig-name' }, make('b', { textContent: theme.name }), make('i')), make('p', { textContent: theme.mood }));
-        one.setAttribute('role', 'button'); one.dataset.id = view.dataset.id; if (theme.id === null || theme.group === 'Simple') heart.remove(); size.observe(view); seen.observe(view); return one;
+        const one = make('div', { className: 'aig-card', tabIndex: 0, title: `Use ${theme.name}`, onclick: use, onkeydown: event => { if (event.target === one && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); use(); } }, onpointerenter: () => { timer = setTimeout(() => live(view, true), 350); }, onpointerleave: () => { clearTimeout(timer); if (view.querySelector('img')) live(view, false); } }, view, heart, make('div', { className: 'aig-name' }, make('b', { textContent: theme.name }), make('i')), make('p', { textContent: theme.mood }));
+        one.setAttribute('role', 'button'); one.dataset.id = view.dataset.id; if (theme.id === null || theme.group === 'Simple') heart.remove(); size.observe(view); return one;
     }
     const all = new Map(designs.map(theme => [theme.id, card(theme)]));
     // The three simple ones on top: Arduino IDE as it comes, and the look of VS Code in light and dark

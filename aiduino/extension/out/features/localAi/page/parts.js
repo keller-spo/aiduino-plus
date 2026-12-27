@@ -53,6 +53,13 @@ function makeParts(ICONS) {
             box('uncensored', 'Uncensored only', 'Every model that is suggested or found is an uncensored one then. They refuse less, but are not better at code.'));
     }
 
+    /** What the local AI is for. Without a chat there is room for a stronger model that writes the suggestions. */
+    function kindRow(chat, helper, change) {
+        const kind = !chat ? 'suggest' : helper ? 'both' : 'chat';
+        return el('div.kinds', { role: 'radiogroup', 'aria-label': 'What it is for' }, [['both', 'Chat and suggestions'], ['chat', 'Only chat'], ['suggest', 'Only suggestions']].map(([name, text]) =>
+            el(`button.button${name === kind ? '.chosen' : ''}`, { type: 'button', role: 'radio', 'aria-checked': name === kind, onclick: () => { if (name !== kind) change(name); } }, text)));
+    }
+
     /** Where the recommendations come from */
     function origin({ looking, offline, exam, searched, tested }) {
         if (looking) return 'Looking for the best ones for this PC';
@@ -63,7 +70,7 @@ function makeParts(ICONS) {
     const day = date => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
     /** Why this one is among the three */
-    const ROLES = { smartest: 'Smartest for this PC', known: 'Smartest by a known maker', quick: 'Quicker answers', other: 'Also good here', bigger: 'Bigger, not in our exam' };
+    const ROLES = { smartest: 'Smartest for this PC', known: 'Smartest by a known maker', quick: 'Quicker answers', other: 'Also good here', bigger: 'Bigger, not in our exam', suggest: 'Best suggestions for this PC', suggestSmart: 'Smarter, but slower', suggestQuick: 'Quickest' };
     const role = model => model.role === 'known' && model.uncensored ? 'From a well-known model' : ROLES[model.role] || (model.best ? 'Best for this PC' : '');
 
     /** The small second model for suggestions. on: ticked, both: there is room for two */
@@ -122,5 +129,5 @@ function makeParts(ICONS) {
         return { node, refresh: draw, again: () => { if (asked) run(); } };
     }
 
-    return { el, icon, size, role, fitLine, legend, filterRow, origin, helperRow, searchBox };
+    return { el, icon, size, role, fitLine, legend, filterRow, kindRow, origin, helperRow, searchBox };
 }

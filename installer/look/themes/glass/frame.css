@@ -1,5 +1,5 @@
 /* The rims of glass are drawn by parts.js */
-html.ai-frame { --cl-rim: 6px; --aiduino-gap: 18px; --aiduino-radius: 3px; --aiduino-line: #1d4f77b0; --ai-out-left: 3px; --ai-out-right: 3px; --ai-out-bottom: 0px; } #ai-cl-rims { z-index: -1 !important; }
+html.ai-frame { --edge-right: 10px; --cl-rim: 6px; --aiduino-gap: 18px; --aiduino-radius: 3px; --aiduino-line: #1d4f77b0; --ai-out-left: 3px; --ai-out-right: 3px; --ai-out-bottom: 0px; } #ai-cl-rims { z-index: -1 !important; }
 #theia-top-panel { min-height: 52px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 9px 9px 9px !important; }
 #theia-left-content-panel { border-radius: 3px; } #theia-main-content-panel { border-radius: 3px; }
 #theia-statusBar { min-height: 34px !important; padding: 0 10px !important; background: transparent !important; border: none !important; }

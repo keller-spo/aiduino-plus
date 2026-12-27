@@ -28,6 +28,7 @@ AIduinoThemes.define({
 @font-face { font-family: 'AI Instrument Serif'; src: url(serif.woff2); font-display: block; } @font-face { font-family: 'AI Instrument Serif'; font-style: italic; src: url(serif-italic.woff2); font-display: block; }
 :root { --cl-ink: #0d1a33; --cl-red: #ff3410; --cl-paper: #f3f7f8; --cl-name: italic 400 20px/1.15 'AI Instrument Serif'; }
 === art.css
+:root { --ai-out-wrap: 0.58; }
 #ai-art { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #bcd6e6 72%, #7fb0d6 100%) !important; } #ai-art > .ai-picture { background: none; } #ai-art::after { content: ''; position: absolute; inset: 0; background: url(svg:grain); mix-blend-mode: overlay; opacity: .30; }
 .cl-number { position: absolute; right: 9.15vh; top: 9.15vh; height: 60.5vh; display: flex; align-items: flex-end; font: 400 75.6vh/.80 'AI Instrument Serif'; letter-spacing: -.055em; color: var(--cl-red); font-variant-numeric: lining-nums; } .cl-number[data-n="3"] { font-size: 58vh; } .cl-number[data-n="4"] { font-size: 45vh; } .cl-number[data-n="5"] { font-size: 36vh; }
 .cl-lily { position: absolute; right: 0; bottom: 0; height: 100vh; aspect-ratio: 760 / 1005; transform-origin: 56% 100%; } @keyframes cl-sway { from { transform: rotate(-.42deg); } to { transform: rotate(.42deg); } } .cl-lily > div { position: absolute; inset: 0; filter: drop-shadow(0 30px 26px #1b3a6455); } .cl-lily > div > div { position: absolute; inset: 0; background: url(lily.webp) 0 0 / 100% 100%; }
@@ -42,7 +43,7 @@ AIduinoThemes.define({
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Instrument Sans', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 14.500px !important; --theia-ui-font-size0: 13px !important; } body { font-weight: 500; }
 === frame.css
-html.ai-frame { --edge-at: .9; --side-near: 2px; --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 4px; --ai-out-ground: transparent; }
+html.ai-frame { --edge-right: 12px; --edge-at: .9; --side-near: 2px; --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 4px; --ai-out-ground: transparent; }
 html.ai-frame:not(.ai-art) body { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #bcd6e6 72%, #7fb0d6 100%) !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } 
 #ai-cl-lines > i { position: absolute; height: 1.500px; background: var(--cl-ink); }
 %toolbar { position: relative; z-index: 13; min-height: 76px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 46px !important; margin: 15px 10px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 8px 0 13px 12px !important; }

@@ -27,13 +27,14 @@ AIduinoThemes.define({
 @font reggae-one 400;
 :root { --sk-check: repeating-conic-gradient(#f6f6f6 0 25%, #0a0a0a 0 50%); --sk-rough: polygon(0% 6%, 7% 1%, 18% 5%, 31% 0%, 46% 5%, 58% 1%, 74% 6%, 88% 0%, 100% 5%, 98% 40%, 100% 72%, 97% 97%, 84% 100%, 69% 95%, 52% 100%, 38% 95%, 22% 100%, 8% 96%, 1% 100%, 3% 62%, 0% 34%); }
 === art.css
+:root { --ai-out-wrap: 0.4; }
 #ai-art { background: #0b0b0d !important; }
 === codeFont.css
 @font commit-mono 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Gaegu', 'Comic Sans MS', cursive !important; --theia-ui-font-size1: 16px !important; --theia-ui-font-size0: 14px !important; } body { font-weight: 700; }
 === frame.css
-html.ai-frame { --aiduino-gap: 26px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 6px; } #ai-sk-tape { z-index: -1 !important; }
+html.ai-frame { --edge-right: 19px; --aiduino-gap: 26px; --aiduino-radius: 3px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 6px; } #ai-sk-tape { z-index: -1 !important; }
 %toolbar { min-height: 74px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 54px !important; margin: 9px 16px 0 !important; padding: 0 12px; background: transparent !important; } #theia-left-right-split-panel { padding: 14px 14px 18px !important; }
 %statusbar { min-height: 34px !important; padding: 0 20px !important; background: transparent !important; } #ai-sk-mood { position: fixed; inset: auto auto 6px 130px !important; z-index: 13 !important; font: 700 17px 'AI Gaegu', cursive; color: #ff5fb0; white-space: nowrap; } #ai-sk-mood b { color: #b9ff2e; }
 @media (max-height: 820px) { html.ai-frame { --aiduino-gap: 18px; --ai-out-left: 9px; --ai-out-right: 9px; } %toolbar { min-height: 60px !important; } %toolleft, %toolright { height: 46px !important; margin-top: 6px !important; } #theia-left-right-split-panel { padding: 9px 9px 13px !important; } }

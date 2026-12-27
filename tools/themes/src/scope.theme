@@ -26,13 +26,14 @@ AIduinoThemes.define({
 @font barlow-condensed 500 700;
 :root { --sc-grid: linear-gradient(#5ce1ff26 1px, transparent 1px) 0 0 / 100% 40px, linear-gradient(90deg, #5ce1ff26 1px, transparent 1px) 0 0 / 40px 100%; --sc-cap: linear-gradient(180deg, #f7f5ee, #d5d1c4 50%, #b9b4a5); }
 === art.css
+:root { --ai-out-wrap: 0.96; }
 #ai-art { background: #04191b !important; }
 === codeFont.css
 @font sometype-mono 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Barlow Condensed', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 15px !important; } body { font-weight: 500; letter-spacing: .02em; }
 === frame.css
-html.ai-frame { --aiduino-gap: 40px; --aiduino-radius: 10px; --aiduino-line: transparent; --ai-out-left: 22px; --ai-out-right: 120px; --ai-out-bottom: 10px; } #ai-sc-face { z-index: 12 !important; } #ai-sc-wave { z-index: 13 !important; }
+html.ai-frame { --edge-right: 121px; --edge-side: 120px; --aiduino-gap: 40px; --aiduino-radius: 10px; --aiduino-line: transparent; --ai-out-left: 22px; --ai-out-right: 120px; --ai-out-bottom: 10px; } #ai-sc-face { z-index: 12 !important; } #ai-sc-wave { z-index: 13 !important; }
 %toolbar { position: relative; z-index: 13; min-height: 82px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 54px !important; margin: 14px 26px 0 !important; padding: 0 14px !important; border: 1.500px solid #1d242070; border-radius: 6px; background: transparent !important; } #theia-left-right-split-panel { padding: 16px 0 26px 22px !important; }
 %statusbar { position: relative; z-index: 13; min-height: 32px !important; padding: 0 128px 4px 30px !important; background: transparent !important; } %statusbar * { color: #1d2420 !important; } %stat { font-weight: 700; padding: 0 9px; }
 @media (max-height: 820px) { html.ai-frame { --aiduino-gap: 28px; --ai-out-left: 15px; --ai-out-right: 84px; } %toolbar { min-height: 62px !important; } %toolleft, %toolright { height: 46px !important; margin-top: 7px !important; } #theia-left-right-split-panel { padding: 10px 0 16px 15px !important; } %statusbar { padding-right: 90px !important; } }
