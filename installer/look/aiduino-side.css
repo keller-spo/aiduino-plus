@@ -118,7 +118,7 @@ body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabB
 #theia-main-content-panel .p-TabBar-toolbar .item:has(> [id^="claude-vscode.editor.openLast"]) { display: none !important; }
 
 /* Where panels can be made bigger or smaller: a thin line with a handle. The part of the IDE for this is 0 pixels wide and lies under the panels. */
-html:root .p-SplitPanel-handle { z-index: 15 !important; --edge: color-mix(in srgb, var(--theia-foreground) 58%, var(--theia-editor-background)); }
+html:root .p-SplitPanel-handle { z-index: 15 !important; --edge: color-mix(in srgb, var(--theia-foreground) 30%, var(--theia-editor-background)); }
 html:root .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::before, html:root .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::after { content: ''; position: absolute; display: block; box-sizing: border-box; min-width: 0; min-height: 0; transform: none; transition: background-color .15s, box-shadow .15s; }
 html:root .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::after { top: 0; left: calc(var(--grab, 14px) * -1 + var(--grab-over, 0px)); width: var(--grab, 14px); height: 100%; cursor: ew-resize; background: none; }
 html:root .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::before { top: calc(50% - 26px); left: calc(var(--grab, 14px) * -.5 + var(--grab-over, 0px) - 2px); width: 4px; height: 52px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }

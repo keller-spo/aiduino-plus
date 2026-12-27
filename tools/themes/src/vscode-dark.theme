@@ -10,9 +10,10 @@ AIduinoThemes.define({
     fonts: { code: { family: 'Consolas', fallback: "'Cascadia Mono', 'Droid Sans Mono', monospace", size: 15 / 14, line: 26 / 15 } },
     caret: { cursorStyle: 'block', cursorBlinking: 'blink', cursorSmoothCaretAnimation: 'off' },
     selection: { renderLineHighlight: 'none', renderWhitespace: 'selection' },
+    // Everything lies on one colour, as in VS Code. The lines are all that parts the panels, so they can be soft.
     colors: {
-        text: '#cecbcc', dim: '#918f90', lines: '#666464', line: '#2f2e2e', editor: '#101010', frame: '#0c0c0c', panel: '#101010', raised: '#2b2929', popup: '#181818', input: '#1b1b1b', terminal: '#101010', terminalText: '#cecbcc',
-        accent: '#f6c89f', accentHover: '#ffd9b8', onAccent: '#101010', link: '#f6c89f', selected: '#ffffff', selectedHint: '#f6c89f', selection: '#323232', caret: '#87faa5', error: '#ec8683', warning: '#f6b963', ok: '#8efbe5', status: '#a9a6a7'
+        text: '#cecbcc', dim: '#969394', lines: '#666464', line: '#2c2b2b', editor: '#181818', frame: '#181818', panel: '#181818', raised: '#2e2c2c', popup: '#1f1f1f', input: '#212020', terminal: '#181818', terminalText: '#cecbcc',
+        accent: '#f6c89f', accentHover: '#ffd9b8', onAccent: '#101010', link: '#f6c89f', selected: '#ffffff', selectedHint: '#f6c89f', selection: '#3a3a3a', caret: '#87faa5', error: '#ec8683', warning: '#f6b963', ok: '#8efbe5', status: '#a9a6a7'
     },
     syntax: { text: '#ffffff', comment: '#858384', keyword: '#a9a6a7', type: '#f6c89f', call: '#f6c89f', string: '#8efbe5', number: '#f6c89f', macro: '#a9a6a7', name: '#ffffff', mark: '#cecbcc' }
 });
