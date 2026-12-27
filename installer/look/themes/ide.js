@@ -197,6 +197,14 @@
             Object.defineProperty(plotter, '_plotterUrl', { configurable: true, get() { return this.aiduinoUrl; }, set(url) { this.aiduinoUrl = url && address(url); } });
         } catch { /* the plotter stays as it is */ }
 
+        // Ctrl and the wheel of the mouse: bigger or smaller letters, kept in the preferences
+        let goal = 0, later = 0;
+        document.addEventListener('wheel', event => {
+            if (!event.ctrlKey || !event.deltaY || !event.target.closest?.('.monaco-editor')) return; event.preventDefault(); event.stopPropagation();
+            goal = Math.max(8, Math.min(40, (goal || preferences.get('editor.fontSize', 14)) - Math.sign(event.deltaY))); if (later) return;
+            later = setTimeout(() => { const size = goal; later = 0; preferences.set('editor.fontSize', size, 1).finally(() => { if (!later) goal = 0; }); }, 50);
+        }, { capture: true, passive: false });
+
         await themes.connect({ colours, editor, measure, users: () => dataOf(usersTheme()) });
     };
 })();

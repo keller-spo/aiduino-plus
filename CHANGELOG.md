@@ -2,6 +2,9 @@
 
 ## 5.1.0
 * Removed the 27 designs and the Themes tab. The original look, VS Code Light and VS Code Dark stay, in File > Appearance. The designs are still in 5.0.0
+* Changed: a new install starts in VS Code Dark. Who has picked a look keeps it
+* Changed VS Code Dark and Light: size of the letters and lines, selection and the block cursor are as in VS Code
+* Added: Ctrl and the mouse wheel make the text bigger or smaller
 * Added to the setup: "Make a portable copy". Arduino IDE, board files, settings, libraries and sketches in one folder that runs from a USB stick or on another PC. Only temporary files land on that PC
 * Changed the progress in the setup: total and file in percent, the name of the file, speed and time left, and it says when the connection waits. Board files show their progress too
 * Changed: a download in the setup goes on where it was if the connection breaks

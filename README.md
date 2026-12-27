@@ -7,7 +7,7 @@
 <a href="#how-models-are-ranked">Which model is best?</a>
 </p>
 
-AI.duino Plus adds to **Arduino IDE 2** what is missing there: an AI that runs on your own PC, Claude Code beside your sketch, a suggestion list that forgives typos, and a checker for pins. Arduino IDE keeps its own look until you pick another one.
+AI.duino Plus adds to **Arduino IDE 2** what is missing there: an AI that runs on your own PC, Claude Code beside your sketch, a suggestion list that forgives typos, and a checker for pins. It starts in the look of VS Code Dark, and the original look is one click away.
 
 Free, open source, no administrator rights needed. A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker (Nikolai Radke). Not made by Arduino or Anthropic.
 
@@ -19,7 +19,7 @@ Free, open source, no administrator rights needed. A fork of [AI.duino](https://
 | --- | --- | --- |
 | **Better suggestions** | `digtalWr` still finds `digitalWrite`. Likely names come first, missing `#include` lines are added, and it works without a selected board. | nothing |
 | **Pin checker** | Marks pins that are used twice, cannot dim or do not exist, before you upload. | nothing |
-| **Look** | The original one, VS Code Light or VS Code Dark. File > Appearance. | nothing |
+| **Look** | VS Code Dark, VS Code Light or the original one: File > Appearance. Ctrl and the mouse wheel make the text bigger or smaller. | nothing |
 | **Local AI** | A chat that sees your sketch, reads photos of your wiring and puts code in the right place. Free, private, works offline. | about 16 GB of memory or a graphics card |
 | **Ghost text** | Whole lines appear while you type, Tab accepts them. | about 8 GB of memory |
 | **Fix this** | One click sends a compile error and your code to the AI you use. | an AI |

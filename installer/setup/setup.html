@@ -399,7 +399,7 @@ function ready() {
     const line = (name, text, gb) => lines.push(el('div.item', null, el('div', null, el('b', null, name), text && el('small', null, text)), el('span.state', null, gb ? size(gb) : '')));
     if (want.ide) line(`Arduino IDE ${facts.lookVersion}`, 'Its own installer opens. Pick "Only for me" there.', 0.153);
     line(NAME, mine() ? (newest() ? 'Is installed again' : `Is updated to ${facts.package}`) : '');
-    line('VS Code Light and Dark', lookFits() ? 'Arduino IDE keeps its own look until you pick one. They are in the File menu: Appearance.' : !facts.ide.writable ? 'Cannot be added, because Arduino IDE was installed for all users of this PC.' : `Cannot be added, because it is made for Arduino IDE ${facts.lookVersion}.`);
+    line('VS Code Light and Dark', lookFits() ? 'It starts in VS Code Dark. Light and the original look are in the File menu: Appearance.' : !facts.ide.writable ? 'Cannot be added, because Arduino IDE was installed for all users of this PC.' : `Cannot be added, because it is made for Arduino IDE ${facts.lookVersion}.`);
     if (want.claude) line('Claude Code', claude.code ? 'Copied from your VS Code' : 'Large download');
     if (want.boards) line('Files for Uno, Nano and Mega', '', 0.05);
     if (want.model) line(`Local AI: ${want.model.name}`, want.model.chat === false ? 'For suggestions while you type' : second() || !advisor.canSuggest(want.model) ? 'For the chat' : 'For the chat and for suggestions while you type', want.model.sizeGB);
@@ -544,7 +544,7 @@ function finished(state) {
     }
     const title = noIde ? 'Arduino IDE is still missing' : failed ? 'Almost everything worked' : stopped ? 'Stopped' : removed ? `${NAME} was removed` : 'All done';
     const text = noIde ? (portable() ? 'Go back and try again.' : 'Install it from arduino.cc, or go back and try again. The rest is ready for it.') : failed ? 'What worked can be used now. Go back to try the rest again.' : stopped ? 'What was finished can be used. Setup goes on from there next time.'
-        : removed ? 'You can install it again at any time, just start this setup again.' : `Open Arduino IDE. ${tabs.length > 1 ? `${tabs.join(' and ')} are on the right.` : tabs.length ? `${tabs[0]} is on the right.` : ''} ${lookFits() ? 'VS Code Light and Dark are in the File menu: Appearance.' : ''}`;
+        : removed ? 'You can install it again at any time, just start this setup again.' : `Open Arduino IDE. ${tabs.length > 1 ? `${tabs.join(' and ')} are on the right.` : tabs.length ? `${tabs[0]} is on the right.` : ''} ${lookFits() ? 'Other looks are in the File menu: Appearance.' : ''}`;
     const box = !noIde && !removed && el('label.open', null, el('input', { type: 'checkbox', checked: want.open, onchange: event => { want.open = event.target.checked; } }), 'Open Arduino IDE now');
     const problems = state.steps.filter(step => step.status !== 'done');
     frame({ title, first: true, sign: failed || noIde || stopped ? 'warning' : 'check' }, el('p', null, text), problems.length ? stepList(problems) : '', state.error && el('div.problem', { style: 'margin:14px 0' }, icon('warning'), el('div', null, state.error)), box);

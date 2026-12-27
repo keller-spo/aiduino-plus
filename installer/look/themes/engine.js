@@ -238,7 +238,7 @@
             ide.measure(); stage().measure();
         },
         get ide() { return ide; },
-        begin() { const value = saved(); if (value) show(value).catch(error => { console.error('[AI.duino] Themes:', error); show(empty()); }); }
+        begin() { const value = saved() ?? { base: 'vscode-dark' }; if (value) show(value).catch(error => { console.error('[AI.duino] Themes:', error); show(empty()); }); }
     };
     matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', settings);
 })();

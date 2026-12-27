@@ -753,7 +753,7 @@ function Get-Original($file) {
     return $text
 }
 
-# Arduino IDE keeps its own look. All others wait in File > Appearance.
+# It starts in VS Code Dark. VS Code Light and the original look are in File > Appearance.
 function Install-Look {
     $results = @()
     foreach ($change in Get-LookChanges) {
