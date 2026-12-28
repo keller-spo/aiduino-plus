@@ -28,7 +28,7 @@ class Power {
      * @param {Object} options
      * @param {Object} options.ollama - see engines.js
      * @param {string} options.folder - where the windows leave their notes
-     * @param {Function} options.program - () => path of the ollama program, or null
+     * @param {Function} options.program - () => paths of ollama programs, the best first
      * @param {Function} options.models - async () => [{id, options}] to have ready
      * @param {Function} options.onChange - called with the new state
      */
@@ -80,8 +80,16 @@ class Power {
     /** Ollama answers afterwards, without a model in the memory. @returns {Promise<boolean>} */
     async server(signal) {
         remove(this.off);
+        if (await this.ollama.version() && this.guardRuns()) return true;
+        const list = [].concat(this.program() || []);
+        // One that is damaged or half installed does not start: then the next one
+        for (const program of list.length ? list : ['']) if (await this.serve(program, signal)) return true;
+        return false;
+    }
+
+    async serve(program, signal) {
+        if (signal?.aborted) return false;
         if (!this.guardRuns()) {
-            const program = this.program();
             if (!program && !await this.ollama.version()) return false;
             // The program of Arduino IDE can run plain scripts too
             const child = spawn(process.execPath, ['--max-old-space-size=32', path.join(__dirname, 'guard.js'), this.folder, this.ollama.url, program || ''],
@@ -89,8 +97,27 @@ class Power {
             child.on('error', () => { });
             child.unref();
         }
-        for (const until = Date.now() + START_MS; Date.now() < until && !signal?.aborted; await wait(400)) if (await this.ollama.version()) return true;
+        const started = Date.now();
+        for (; Date.now() - started < START_MS && !signal?.aborted; await wait(400)) {
+            if (await this.ollama.version()) return true;
+            if (Date.now() - started > 4000 && !this.guardRuns()) return false;     // it ended by itself
+        }
+        if (signal?.aborted) return false;
+        // It runs but does not answer
+        fs.writeFileSync(this.off, '');
+        for (const until = Date.now() + STOP_MS; Date.now() < until && this.guardRuns(); await wait(200));
+        remove(this.off);
         return false;
+    }
+
+    /** Did we start the program that answers, or somebody else? */
+    isOurs() {
+        return Boolean(readJson(this.guard, null)?.server);
+    }
+
+    /** The last thing that it said, for a message that helps */
+    lastWords() {
+        try { return fs.readFileSync(path.join(this.folder, 'ollama.log'), 'utf8').trim().split('\n').filter(line => /error/i.test(line)).at(-1)?.replace(/^.*?error:?\s*/i, '').slice(0, 160) || ''; } catch { return ''; }
     }
 
     start() {

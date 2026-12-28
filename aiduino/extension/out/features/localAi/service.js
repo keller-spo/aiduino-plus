@@ -16,7 +16,9 @@ const path = require('path');
 const advisor = require('./advisor');
 const hardware = require('./hardware');
 const gguf = require('./gguf');
-const ollamaSetup = require('./ollamaSetup');
+const ollamaParts = require('./ollamaParts');
+const { Getter } = require('./getter');
+const { alive } = require('./guard');
 const hub = require('./hub');
 const ranking = require('./ranking');
 const { Ollama, findServers, request } = require('./engines');
@@ -46,11 +48,11 @@ const LIMITS = { temperature: [0, 1.5], context: [2048, 65536] };
 /** Say it in a way that helps */
 function friendly(error) {
     const text = String(error?.message || error);
-    if (/ECONNREFUSED|ECONNRESET|socket hang up/i.test(text)) return 'The program that runs the model stopped. Start Ollama (or LM Studio) and try again.';
-    if (/no such host|dial tcp|ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(text)) return 'No connection for the download. Check the internet. Some school networks block Hugging Face and Ollama.';
+    if (/ECONNREFUSED|ECONNRESET|socket hang up/i.test(text)) return 'The program that runs the model was closed. Try again, it starts by itself.';
+    if (/no such host|dial tcp|ENOTFOUND|EAI_AGAIN|getaddrinfo|breaks again and again/i.test(text)) return 'No connection for the download. Check the internet, then try again. What is there already stays. Some school networks block Hugging Face and Ollama.';
     if (/sharded|split gguf/i.test(text)) return 'Ollama cannot use this model, because its file comes in several parts. Pick another one.';
     if (/unauthorized|\b401\b|\b403\b|gated/i.test(text)) return 'This model needs an account at Hugging Face. Pick another one.';
-    if (/unknown model architecture|unsupported model/i.test(text)) return 'This model is too new for your Ollama. Update Ollama or pick another model.';
+    if (/unknown model architecture|unsupported model/i.test(text)) return 'This model is too new for your Ollama. Click Repair below, or pick another model.';
     if (/more system memory|out of memory|insufficient memory|cudaMalloc|unable to allocate/i.test(text)) return 'There is not enough free memory for this model right now. Close some programs or pick a smaller model.';
     if (/ENOSPC|no space left/i.test(text)) return 'The disk is full.';
     if (/not found/i.test(text) && /model/i.test(text)) return 'This model is not installed any more. Pick another one at the top.';
@@ -72,7 +74,7 @@ async function askHub(url) {
 }
 
 const NO_HUB = 'No connection to Hugging Face. Check the internet. Some school networks block it.';
-const hubProblem = error => /ENOTFOUND|EAI_AGAIN|ECONN|timeout|socket|certificate|getaddrinfo|JSON/i.test(String(error?.message || error)) ? NO_HUB : String(error.message || error);
+const hubProblem = error => /ENOTFOUND|EAI_AGAIN|ECONN|ENET|EHOST|timeout|socket|certificate|getaddrinfo|JSON/i.test(String(error?.message || error)) ? NO_HUB : String(error.message || error);
 
 /** What the page gets to know about a model. helper: the small one that runs beside it. */
 const tidy = (model, pc, helper) => {
@@ -107,7 +109,9 @@ class LocalAi {
         fim.learnStyles([...(built?.suggestions || []).map(entry => [ranking.read(entry).id, entry.style]), ...Object.entries(this.known.get('localAi.styles', {}))]);
         this.libraries = new LibraryContext(() => libraryFolders({ configFile: shared.findArduinoCliConfig(), fqbn: arduinoState.fqbn() }));
         const folder = path.join(home, '.arduinoIDE');
-        this.power = new Power({ ollama, folder: path.join(folder, 'aiduino-local-ai'), program: ollamaSetup.program, models: () => this.wantedModels(), onChange: () => this.powerChanged() });
+        this.folder = path.join(folder, 'aiduino-local-ai');
+        this.power = new Power({ ollama, folder: this.folder, program: () => ollamaParts.programs(this.folder), models: () => this.wantedModels(), onChange: () => this.powerChanged() });
+        this.getter = new Getter({ power: this.power, ollama, folder: this.folder, openPage: page => vscode.env.openExternal(vscode.Uri.parse(page)) });
         // Known from the last time, so that the page is not empty while the local AI is off
         this.models = this.known.get('localAi.lastModels', []);
         this.begun = this.readHandover(path.join(folder, 'aiduino-setup.json')).catch(error => console.error('[AI.duino] Setup note:', error)).then(() => this.begin());
@@ -133,6 +137,7 @@ class LocalAi {
         const picked = this.known.get('localAi.model') || this.option('localCompletionModel') || this.models.length;
         await this.power.open(Boolean(enabled && picked && this.option('localAiStartWithIde')));
         this.powerChanged();
+        if (enabled) this.goOn().catch(error => console.error('[AI.duino] Download:', error));
     }
 
     /** What should be in the memory: the two models that are in use, or only the one for suggestions if there is no room for both */
@@ -147,7 +152,7 @@ class LocalAi {
     async switchOn() {
         if (!this.option('localAiEnabled')) await this.setOption('localAiEnabled', true);
         fim.pause(false);
-        if (!await this.power.start() && !ollamaSetup.find()) await this.openSetup();
+        if (!await this.power.start()) await this.openSetup();
     }
 
     /** Suggestions must not load the model again when somebody wants the memory for something else */
@@ -217,7 +222,7 @@ class LocalAi {
             busyHere: Boolean(this.running && this.running.chat === this.chat),
             sketch: this.sketchLabel(),
             settings: this.settings(),
-            setup: this.setup,
+            setup: { ...this.setup, unfinished: this.unfinished() },
             windows: process.platform === 'win32'
         };
     }
@@ -311,7 +316,7 @@ class LocalAi {
     async refresh() {
         const extra = vscode.workspace.getConfiguration('aiduino').get('localChatUrl', '').trim();
         const [version, others, loaded] = await Promise.all([this.ollama.version(), findServers(extra), this.ollama.loaded()]);
-        this.engine = version ? 'running' : ollamaSetup.find() ? 'installed' : 'missing';
+        this.engine = version ? 'running' : ollamaParts.programs(this.folder).length ? 'installed' : 'missing';
         // Switched off: the models are still on the disk
         const before = this.engine === 'missing' ? [] : this.known.get('localAi.lastModels', []);
         const own = version ? await this.ollama.models().catch(() => before) : before;
@@ -435,7 +440,7 @@ class LocalAi {
     async job(title, work) {
         if (this.setup.job) return false;
         const stop = new AbortController();
-        const job = this.setup.job = { title, text: 'Starting', done: 0, total: 0 };
+        const job = this.setup.job = { title, text: 'Starting', done: 0, total: 0, left: null, rate: 0 };
         this.stopJob = () => stop.abort();
         this.setup.error = this.setup.note = null;
         this.sendState();
@@ -449,6 +454,7 @@ class LocalAi {
                     const left = total > done && perSecond > 0 && Date.now() - started.time > 3000 ? (total - done) / perSecond : null;
                     Object.assign(job, { done, total, text, left, rate: total > done && Date.now() - started.time > 2000 ? perSecond : 0 });
                     this.send({ type: 'job', job });
+                    this.onJob?.(job);
                 }
             });
             return true;
@@ -459,23 +465,46 @@ class LocalAi {
         } finally {
             this.setup.job = null;
             this.stopJob = null;
+            this.onJob?.(null);
             await this.refresh();
         }
     }
 
-    /** Get Ollama running, install it if it is missing. @returns {Promise<boolean>} */
+    /** Ollama, started, and downloaded if it is missing */
     async ensureOllama(options) {
-        if (await this.power.server(options.signal)) return true;
-        if (options.signal.aborted) return false;
-        if (ollamaSetup.find()) throw new Error('Ollama is installed but does not start. Restart the PC, then try again.');
-        if (process.platform !== 'win32') {
-            await vscode.env.openExternal(vscode.Uri.parse(ollamaSetup.PAGE_URL));
-            options.onProgress({ done: 0, total: 0, text: 'Install Ollama from the page that opened. This goes on by itself afterwards.' });
-            if (await ollamaSetup.waitUntilRunning(this.ollama, 15 * 60 * 1000, options.signal)) return true;
-            throw new Error('Ollama did not start. Install it from ollama.com, then try again.');
-        }
-        if (await ollamaSetup.install(this.ollama, options) && await this.power.server(options.signal)) return true;
-        throw new Error('Ollama was installed but does not answer. Restart the PC, then try again.');
+        if (!this.setup.hardware) await this.checkPc();
+        await this.getter.engine({ ...options, gpus: this.setup.hardware.gpus });
+    }
+
+    /** Get it again, for an Ollama that is damaged or too old */
+    async repair() {
+        if (await this.job('Repairing Ollama', async options => {
+            if (!this.setup.hardware) await this.checkPc();
+            await this.getter.engine({ ...options, gpus: this.setup.hardware.gpus, fresh: process.platform === 'win32' });
+        })) { this.setup.note = 'Ollama is ready.'; this.sendState(); }
+    }
+
+    // A download that did not end. It is kept until it is done, or until somebody does not want it any more.
+
+    unfinished() {
+        const note = this.known.get('localAi.unfinished', null);
+        return note && !this.setup.job ? { name: note.models[0].name, more: note.models.length - 1 } : null;
+    }
+
+    async forget() {
+        const note = this.known.get('localAi.unfinished', null);
+        await this.known.update('localAi.unfinished', undefined);
+        if (note) await fs.promises.rm(path.join(this.folder, 'models.part'), { recursive: true, force: true }).catch(() => { });
+        this.setup.error = this.setup.note = null;
+        this.sendState();
+    }
+
+    /** Arduino IDE was closed during a download: it goes on. Not if it was stopped on purpose, and only in one window. */
+    async goOn(asked = false) {
+        const note = this.known.get('localAi.unfinished', null);
+        if (!note?.models?.length || this.setup.job || (!asked && (note.stopped || (note.window !== process.pid && alive(note.window))))) return;
+        this.view = 'setup';
+        await this.download(note.models, note.only);
     }
 
     /** The model for the chat, and the small one for suggestions if it is ticked and not there yet */
@@ -483,38 +512,47 @@ class LocalAi {
         const model = this.offered.get(id);
         if (!model) return;
         const helper = model.chat && this.withHelper() && !this.helper()?.installed && this.found.helper?.id !== id ? this.found.helper : null;
-        const all = [model, helper].filter(Boolean);
-        let ready = 0;
-        await this.job(`Installing ${model.name}`, async options => {
-            await this.ensureOllama(options);
-            for (const one of all) {
-                options.signal.throwIfAborted();
-                this.setup.job.title = `Installing ${one.name}${all.length > 1 ? ` (${ready + 1} of 2)` : ''}`;
-                await this.ollama.download(one.id, options, one);
-                ready++;
-            }
-        });
-        if (!ready) return;
-        // Also if only the first one is done: it can be used
-        const { error } = this.setup;
-        if (ready > 1) await this.setSuggestModel(helper.id);
-        await this.useNewModel(id, model.name, { chat: model.chat, suggest: !helper && model.suggest && this.quickEnough(model), force: !model.chat, helper: ready > 1 ? helper.name : '' });
-        if (error) { this.setup.error = error; this.sendState(); }
+        await this.download([model, helper].filter(Boolean));
     }
 
     /** Only the small one, for people who have a chat model already */
     async installHelper() {
-        const { helper } = this.found;
-        if (!helper) return;
-        const done = await this.job(`Installing ${helper.name}`, async options => {
+        if (this.found.helper) await this.download([this.found.helper], true);
+    }
+
+    /** @param {boolean} only - a small one beside the model that is in use */
+    async download(models, only = false) {
+        if (this.setup.job) return;
+        const [model, helper] = models, note = { models, only, window: process.pid }, keep = values => this.known.update('localAi.unfinished', values);
+        await keep(note);
+        let ready = 0;
+        await this.job(`Installing ${model.name}`, async options => {
+            const { job } = this.setup, steps = job.steps = ['Ollama', ...models.map(one => one.name)].map(name => ({ name, state: 'waits' }));
+            const now = at => { steps.forEach((step, i) => { step.state = i < at ? 'done' : i === at ? 'now' : 'waits'; }); this.send({ type: 'job', job }); };
+            now(0);
             await this.ensureOllama(options);
-            options.signal.throwIfAborted();
-            await this.ollama.download(helper.id, options, helper);
+            for (const one of models) {
+                options.signal.throwIfAborted();
+                now(ready + 1);
+                await this.getter.model(one, { ...options, gpus: this.setup.hardware.gpus });
+                ready++;
+            }
         });
-        if (!done) return;
-        await this.setSuggestModel(helper.id);
-        this.setup.note = `${helper.name} is ready and writes the suggestions while you type.`;
-        await this.findPicks();
+        const { error, note: said } = this.setup, stopped = said === 'Stopped.';
+        await keep(ready === models.length ? undefined : { ...note, stopped: true });
+        if (stopped) this.setup.note = null;
+        if (ready) {
+            // Also if only the first one is done: it can be used
+            if (only) { await this.setSuggestModel(model.id); this.setup.note = `${model.name} is ready and writes the suggestions while you type.`; await this.findPicks(); }
+            else {
+                if (ready > 1) await this.setSuggestModel(helper.id);
+                await this.useNewModel(model.id, model.name, { chat: model.chat, suggest: !helper && model.suggest && this.quickEnough(model), force: !model.chat, helper: ready > 1 ? helper.name : '' });
+            }
+            if (error) this.setup.error = error;
+            if (ready < models.length) this.view = 'setup';
+            else if (this.power.state !== 'on') await this.power.start();
+        }
+        this.sendState();
     }
 
     /** The setup window leaves a note about the model that it has installed */
@@ -813,9 +851,12 @@ class LocalAi {
                 await this.openSetup();
                 break;
             case 'installHelper': await this.installHelper(); break;
+            case 'goOn': await this.goOn(true); break;
+            case 'forget': await this.forget(); break;
+            case 'repair': await this.repair(); break;
             case 'closeSetup': this.view = 'chat'; this.setup.note = this.setup.error = null; this.sendState(); break;
             case 'install': await this.install(message.id); break;
-            case 'power': await (message.on ? this.switchOn() : this.power.stop()); break;
+            case 'power': if (!message.on) this.stopJob?.(); await (message.on ? this.switchOn() : this.power.stop()); break;
             case 'startOllama': await this.switchOn(); break;
             case 'noThanks': await this.setOption('localAiEnabled', false); break;
             case 'searchModels': await this.searchModels(message, client); break;

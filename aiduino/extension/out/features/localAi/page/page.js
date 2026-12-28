@@ -367,13 +367,14 @@
         if (!place) return;
         if (!job) { place.replaceChildren(); return; }
         const known = job.total > 0;
+        const steps = (job.steps || []).map(({ name, state }) => el(`li.${state}`, null, state === 'done' ? icon('check') : el('i.dot'), el('span', null, name), el('small', null, state === 'done' ? 'Ready' : state === 'now' ? 'Now' : 'Next')));
         const share = known ? Math.min(100, job.done / job.total * 100) : 0;
         const left = job.left ? (job.left < 60 ? 'less than a minute left' : `about ${Math.round(job.left / 60)} min left`) : '';
         const bar = el(`div.bar${known ? '' : '.open'}`, { role: 'progressbar', 'aria-label': job.title, 'aria-valuemin': 0, 'aria-valuemax': 100, ...(known && { 'aria-valuenow': Math.round(share) }) }, el('i'));
         if (known) bar.firstChild.style.width = `${share}%`;
         const old = place.querySelector('.bar i');
         if (old && known) { bar.firstChild.style.width = old.style.width; requestAnimationFrame(() => { bar.firstChild.style.width = `${share}%`; }); }
-        place.replaceChildren(el('div.job', null, el('div.row.head', null, el('b', null, job.title), el('span.space'), known ? el('b', null, `${Math.floor(share)}%`) : ''), bar,
+        place.replaceChildren(el('div.job', null, el('div.row.head', null, el('b', null, job.title), el('span.space'), known ? el('b', null, `${Math.floor(share)}%`) : ''), steps.length ? el('ul.steps', null, steps) : '', bar,
             el('div.row', null, el('span', null, [job.text + (known && job.total > 1e6 ? ` ${size(job.done / 1e9)} of ${size(job.total / 1e9)}` : ''), job.rate > 1e4 ? `${(job.rate / 1e6).toFixed(1)} MB/s` : '', left].filter(Boolean).join(', ')), el('span.space'),
                 el('button.button', { type: 'button', onclick: () => send({ type: 'stopJob' }) }, 'Stop'))));
     }
@@ -401,7 +402,9 @@
         box.append(el('div.pc', null, setup.parts.map(part => el('span.chip.small.plain', null, el('span', null, part)))));
         if (setup.oldDriver) box.append(el('p.soft', null, 'Your NVIDIA driver is too old for local AI, so the graphics card is not counted. Update the driver and open this page again.'));
         if (setup.note) box.append(el('div.note', { role: 'status' }, setup.note));
-        if (setup.error) box.append(el('div.problem', { role: 'alert', style: 'margin-top:14px' }, icon('warning'), el('div', null, setup.error)));
+        if (setup.error) box.append(el('div.problem', { role: 'alert', style: 'margin-top:14px' }, icon('warning'), el('div', null, setup.error, setup.unfinished || setup.job ? '' : el('div.actions', null, state.windows && el('button.button', { type: 'button', onclick: () => send({ type: 'repair' }) }, 'Repair Ollama')))));
+        if (setup.unfinished) box.append(el('div.job', { style: 'margin-top:14px' }, el('b', null, `${setup.unfinished.name} is not finished`), el('p.soft', null, 'It goes on where it stopped. Nothing is downloaded twice.'),
+            el('div.actions', null, el('button.button.primary', { type: 'button', onclick: () => send({ type: 'goOn' }) }, icon('download'), 'Go on'), setup.error && state.windows && el('button.button', { type: 'button', onclick: () => send({ type: 'repair' }) }, 'Repair Ollama'), el('button.button', { type: 'button', onclick: () => send({ type: 'forget' }) }, 'Not any more'))));
         box.append(el('div', { id: 'job' }));
 
         box.append(kindRow(state.withChat, state.withHelper, kind => send({ type: 'filter', name: 'kind', value: kind })));
@@ -421,8 +424,9 @@
                     installed: state.models.find(model => model.id === state.suggestModel)?.name, single: state.withHelper && setup.picks[0].suggest,
                     only: state.models.some(model => model.chat) && (() => send({ type: 'installHelper' }))
                 }), legend()].filter(Boolean));
-            if (engine === 'missing') box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
-                ? 'Ollama, the free program that runs the models, is installed along with it. It needs about 4 GB and no administrator rights.'
+            if (engine !== 'missing') box.append(el('p.soft.checked', { style: 'margin-top:10px' }, icon('check'), el('span', null, engine === 'running' ? 'Ollama, the program that runs the models, is running. ' : 'Ollama, the program that runs the models, is there and starts by itself. ', state.windows && !setup.job && el('button.link', { type: 'button', title: 'Get it again, if something with it does not work', onclick: () => send({ type: 'repair' }) }, 'Repair'))));
+            else box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
+                ? `Ollama, the free program that runs the models, comes along with it: ${(setup.hardware.gpus || []).some(gpu => /nvidia|geforce|quadro|tesla|\b[rg]tx\b/i.test(gpu.name)) ? 'about 2 GB for your NVIDIA card' : 'about 40 MB'}, without an installer and without administrator rights.`
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
         } else if (setup.why === 'weak') {
             box.append(el('h2', null, 'Good enough for suggestions while you type, too weak for a good chat'),
@@ -436,7 +440,7 @@
                 el('p', null, setup.why === 'disk'
                     ? 'A model needs a few gigabytes, and the disk has too little left. Free some space, then open this page again.'
                     : 'Even the smallest model would leave too little memory for Windows and Arduino IDE, and the PC could freeze.'),
-                el('p', null, 'That is okay. The smart suggestion list, the pin checker, the themes and Claude Code work without it.'));
+                el('p', null, 'That is okay. The smart suggestion list, the pin checker and Claude Code work without it.'));
         }
         box.append(more ? searchPart() : el('p', { style: 'margin-top:14px' }, el('button.link', { type: 'button', onclick: () => { more = true; drawSetup(); $('search').querySelector('input').focus(); } }, 'Choose another model')));
 

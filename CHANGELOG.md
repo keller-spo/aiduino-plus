@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.2
+* Local AI: Ollama comes without an installer, about 40 MB instead of 2 GB without an NVIDIA card
+* Local AI: downloads go on by themselves after a lost connection, a closed Ollama or a restart. Buttons to go on and to repair
+
 ## 5.1.1
 * Changed: Ctrl and the mouse wheel change only the text under the mouse. Code and output each have their own size
 

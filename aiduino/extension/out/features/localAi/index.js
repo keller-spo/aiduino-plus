@@ -111,6 +111,7 @@ function register(context) {
     windows = new WindowServer({ service, html });
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 98);
     const sayState = state => {
+        if (service.setup.job) return;
         const { all, card } = service.memory(), amount = all ? `, uses ${all.toFixed(1)} GB of ${card ? 'graphics ' : ''}memory` : '';
         [status.text, status.tooltip] = { on: ['$(hubot) Local AI', `On${amount}`], starting: ['$(sync~spin) Local AI', 'Starting'], stopping: ['$(sync~spin) Local AI', 'Stopping'], off: ['$(circle-slash) Local AI', 'Off, the memory is free'] }[state];
         // Never set up, or switched off: the button stays and leads to the models
@@ -121,6 +122,15 @@ function register(context) {
         vscode.commands.executeCommand('setContext', 'aiduino.localAiOn', state === 'on' || state === 'starting');
     };
     service.onPower = sayState;
+    // The download goes on in the background, so the button at the bottom says how far it is
+    let last = 0;
+    service.onJob = job => {
+        if (!job) { sayState(service.power.state); return; }
+        if (Date.now() - last < 900) return;
+        last = Date.now();
+        const share = job.total > 1e6 ? ` ${Math.floor(Math.min(1, job.done / job.total) * 100)}%` : '';
+        [status.text, status.tooltip, status.command] = [`$(cloud-download) Local AI${share}`, `${job.title}: ${job.text}. Click to see more`, 'aiduino.localAi.open'];
+    };
     sayState(service.power.state);
     context.subscriptions.push(
         windows, status,

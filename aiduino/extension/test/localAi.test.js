@@ -13,7 +13,7 @@ const { parseRegistry } = require('../out/features/localAi/hardware');
 const { WindowServer } = require('../out/features/localAi/windowServer');
 const { parseErrors, shorten } = require('../out/features/fixThis/parseErrors');
 const gguf = require('../out/features/localAi/gguf');
-const { isFromOllama } = require('../out/features/localAi/ollamaSetup');
+const { isFromOllama } = require('../out/features/localAi/ollamaParts');
 
 const pc = (ramGB, vramGB, more) => ({ ramGB, cores: 6, diskGB: 200, gpus: vramGB ? [{ name: 'Card', vramGB, usable: true }] : [], ...more });
 const best = hardware => advisor.recommend(hardware, models).picks.map(model => model.id);

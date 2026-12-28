@@ -14,7 +14,9 @@ const fs = require('fs');
 const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
+const path = require('path');
 const { Readable } = require('stream');
+const { pipeline } = require('stream/promises');
 
 const OLLAMA_URL = 'http://127.0.0.1:11434';
 const OTHER_SERVERS = [
@@ -31,12 +33,14 @@ const USE_DIRECT = /location header|sharded|split gguf|unexpected status code/i;
 
 class EngineError extends Error { }
 
+const partOf = (folder, part) => part ? path.join(folder, `${part.sha}.part`) : '';
+
 /**
  * One request
  * @param {Object} options - {method, body, headers, timeout, signal, onLine, onBytes, source, length}
  * @returns {Promise<{status: number, text: string}>} text is empty if onLine is used
  */
-function request(url, { method = 'GET', body = null, timeout = 0, signal, onLine, source = null, length = 0 } = {}) {
+function request(url, { method = 'GET', body = null, timeout = 0, signal, silence, onLine, source = null, length = 0 } = {}) {
     return new Promise((resolve, reject) => {
         const target = new URL(url);
         const data = body === null ? null : Buffer.from(JSON.stringify(body));
@@ -44,9 +48,14 @@ function request(url, { method = 'GET', body = null, timeout = 0, signal, onLine
             : source ? { 'Content-Type': 'application/octet-stream', 'Content-Length': length } : {};
         const call = (target.protocol === 'https:' ? https : http).request(target, { method, headers, signal }, response => {
             response.setEncoding('utf8');
-            let text = '', rest = '';
+            let text = '', rest = '', quiet = null;
+            // Nothing at all for a long time: the other side is gone
+            const heard = () => { if (!silence) return; clearTimeout(quiet); quiet = setTimeout(() => call.destroy(new Error('The download stalled')), silence()); };
+            heard();
+            response.on('close', () => clearTimeout(quiet));
             const streaming = onLine && response.statusCode < 400;
             response.on('data', chunk => {
+                heard();
                 if (!streaming) { text += chunk; return; }
                 const lines = (rest + chunk).split('\n');
                 rest = lines.pop();
@@ -83,8 +92,7 @@ function open(url, headers, signal, hops = 6) {
 }
 
 /** Bytes of a file. If the connection breaks, it goes on where it stopped. */
-async function* bytesOf(url, total, signal, onBytes) {
-    let at = 0;
+async function* bytesOf(url, total, signal, onBytes, at = 0) {
     for (let tries = 0; at < total;) {
         const before = at;
         try {
@@ -95,8 +103,8 @@ async function* bytesOf(url, total, signal, onBytes) {
         } catch (error) {
             if (signal?.aborted || error instanceof EngineError) throw error;
             tries = at > before ? 0 : tries + 1;
-            if (tries > 5) throw new EngineError('The connection breaks again and again. Try it later.');
-            await new Promise(resolve => setTimeout(resolve, 2000 * (tries + 1)));
+            if (tries > 40) throw new EngineError('The connection breaks again and again. Try it later.');
+            await new Promise(resolve => setTimeout(resolve, Math.min(15000, 2000 * (tries + 1))));
         }
     }
 }
@@ -232,6 +240,7 @@ class Ollama {
      * @param {Function} onProgress - Gets {done, total} in bytes and a text
      */
     async download(id, options, model = null) {
+        if (options.folder && fs.existsSync(partOf(options.folder, model?.parts?.[0]))) { await this.fetchDirect(id, model, options); return; }
         try {
             await this.pull(id, options);
         } catch (error) {
@@ -241,7 +250,7 @@ class Ollama {
     }
 
     /** Straight from Hugging Face into Ollama, without a second copy on the disk */
-    async fetchDirect(id, { repo, parts }, { signal, onProgress }) {
+    async fetchDirect(id, { repo, parts }, { signal, onProgress, folder, spareGB = 0 }) {
         const total = parts.reduce((sum, part) => sum + part.bytes, 0);
         const files = {};
         let done = 0, shown = 0;
@@ -255,6 +264,19 @@ class Ollama {
             const digest = `sha256:${part.sha}`;
             const there = await request(`${this.url}/api/blobs/${digest}`, { method: 'HEAD', signal });
             if (there.status === 200) count(part.bytes);
+            else if (folder && (spareGB * 1e9 > 2 * total + 3e9 || fs.existsSync(partOf(folder, part)))) {
+                // With enough room it is kept as a file first: then it goes on after a restart too
+                const file = partOf(folder, part);
+                let have = fs.existsSync(file) ? fs.statSync(file).size : 0;
+                fs.mkdirSync(folder, { recursive: true });
+                if (have > part.bytes) { fs.rmSync(file); have = 0; }
+                if (have) count(have);
+                if (have < part.bytes) await pipeline(Readable.from(bytesOf(`${this.hub}/${repo}/resolve/main/${encodeURIComponent(part.path)}`, part.bytes, signal, count, have), { objectMode: false }), fs.createWriteStream(file, { flags: 'a' }), { signal });
+                onProgress({ done: 0, total: 0, text: 'Checking the download' });
+                const { status, text } = await request(`${this.url}/api/blobs/${digest}`, { method: 'POST', source: fs.createReadStream(file), length: part.bytes, signal });
+                if (status === 400) { fs.rmSync(file, { force: true }); throw Object.assign(new EngineError('The download was damaged'), { again: true }); }
+                check({ status, text });
+            }
             else {
                 const source = Readable.from(bytesOf(`${this.hub}/${repo}/resolve/main/${encodeURIComponent(part.path)}`, part.bytes, signal, count), { objectMode: false });
                 // Ollama compares the checksum, so a damaged or exchanged file is refused
@@ -266,19 +288,21 @@ class Ollama {
         let problem = null;
         check(await request(`${this.url}/api/create`, { method: 'POST', body: { model: id, files, stream: true }, signal, onLine: line => { problem = readJson(line)?.error || problem; } }));
         if (problem) throw new EngineError(problem);
+        if (folder) for (const part of parts) fs.rmSync(partOf(folder, part), { force: true });
     }
 
     async pull(id, { signal, onProgress }) {
         const layers = new Map();
-        let finished = false, problem = null, shown = 0;
+        let finished = false, problem = null, shown = 0, checking = false;
         check(await request(`${this.url}/api/pull`, {
-            method: 'POST', body: { model: id, stream: true }, signal,
+            method: 'POST', body: { model: id, stream: true }, signal, silence: () => checking ? 20 * 60000 : 150000,
             onLine: line => {
                 const part = readJson(line);
                 if (!part) return;
                 if (part.error) { problem = part.error; return; }
                 if (part.digest && part.total) layers.set(part.digest, { done: part.completed || 0, total: part.total });
                 finished = part.status === 'success';
+                checking = /verif|writing/.test(part.status);
                 if (Date.now() - shown < PROGRESS_MS && !finished) return;
                 shown = Date.now();
                 const sum = key => [...layers.values()].reduce((all, layer) => all + layer[key], 0);
@@ -393,4 +417,4 @@ async function findServers(extraUrl = '') {
     return found.filter(entry => entry?.models.length);
 }
 
-module.exports = { shortName, Ollama, OpenAiServer, findServers, request, EngineError, OLLAMA_URL };
+module.exports = { open, shortName, Ollama, OpenAiServer, findServers, request, EngineError, OLLAMA_URL };

@@ -237,3 +237,15 @@ label.card.beside { flex-direction: row; gap: 12px; align-items: flex-start; cur
 /* What the local AI is for */
 .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
 .kinds .chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--bg)); }
+
+/* What is there already, what is being fetched, what comes next */
+.steps { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; }
+.steps li { display: flex; align-items: center; gap: 8px; margin: 0; }
+.steps small { margin-left: auto; opacity: .7; }
+.steps li.waits { opacity: .55; }
+.steps li.done svg, .steps li.done .codicon, .checked svg { color: #6db784; flex: none; }
+.steps .dot { width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: currentColor; opacity: .5; flex: none; }
+.steps li.now .dot { background: var(--accent); opacity: 1; }
+.checked { display: flex; gap: 6px; align-items: flex-start; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.actions:empty { display: none; }
