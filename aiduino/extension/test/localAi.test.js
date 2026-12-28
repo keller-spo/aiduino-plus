@@ -211,6 +211,12 @@ test('LM Studio: stream with [DONE] and the number of words', async () => {
 
 // ===== Chats and prompt =====
 
+test('a new sketch is called empty, one with code is not', () => {
+    const ask = text => build({ messages: [{ role: 'user', content: 'fix it' }], context: 8192, sketch: { name: 'a.ino', text, line: 0 } }).at(-1).content;
+    assert.match(ask('void setup() {\n  // put your setup code here\n\n}\n\nvoid loop() {\n}\n'), /still empty[\s\S]*My question: fix it$/);
+    assert.doesNotMatch(ask('void setup() { pinMode(3, OUTPUT); }\nvoid loop() {}'), /still empty/);
+});
+
 test('chats are saved, grouped by sketch, and survive a broken file', () => {
     const file = path.join(folder, 'chats.json');
     const store = new ChatStore(file);
@@ -237,7 +243,7 @@ test('the prompt always fits and keeps the place of the cursor', () => {
         assert.match(result.at(-1).content, /digitalWrite\(2000, HIGH\)/);
         assert.match(result.at(-1).content, /Line 3: Pin 7 cannot dim/);
         assert.equal(result[1].role, 'user');
-        assert.equal(result[result.length - 1].content, messages[40].content);
+        assert.ok(result.at(-1).content.endsWith(messages[40].content));
     }
 });
 

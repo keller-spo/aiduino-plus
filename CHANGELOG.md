@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.1.3
+* Fixed: Local AI said that it cannot see a sketch that was still empty
+
 ## 5.1.2
 * Local AI: Ollama comes without an installer, so there is no window to close by accident. NVIDIA cards are supported as before
 * Local AI: downloads go on by themselves after a lost connection, a closed Ollama or a restart. Buttons to go on and to repair

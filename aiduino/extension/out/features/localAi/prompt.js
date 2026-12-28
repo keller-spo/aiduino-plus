@@ -33,6 +33,9 @@ const HIDDEN = 'You cannot see the sketch right now, because the user has switch
 
 const tokens = text => Math.ceil(text.length / CHARS_PER_TOKEN);
 
+/** Only what a new sketch has: small models take that for an example and say that they cannot see the sketch */
+const isEmpty = text => /^(void(setup|loop)\(\)\{\})*$/.test(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').replace(/\s+/g, ''));
+
 /** Cut a long file around the place that matters */
 function around(text, room, line = 0) {
     const max = Math.floor(room * CHARS_PER_TOKEN);
@@ -77,7 +80,8 @@ function build({ messages, sketch, context, sees = true, hidden = false }) {
             space -= tokens(shown) + 20;
         };
         if (sketch.board) parts.push(`Board: ${sketch.board}`);
-        add(`This is my sketch ${sketch.name} as it is right now. My cursor is in line ${sketch.line + 1}`, sketch.text, space, sketch.line);
+        add(`This is my sketch ${sketch.name} as it is right now`, sketch.text, space, sketch.line);
+        if (isEmpty(sketch.text)) parts.push('My sketch is still empty: it is only the setup() and loop() that every new sketch starts with. There is no mistake in it, because I have not written anything yet.');
         if (sketch.problems?.length) parts.push(`Certain mistakes with pins that were found in it:\n${sketch.problems.join('\n')}`);
         if (sketch.selection) parts.push(`I have selected this part:\n\`\`\`cpp\n${around(sketch.selection, 400)}\n\`\`\``);
         for (const tab of sketch.tabs || []) add(`Other tab ${tab.name}`, tab.text, space);
