@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.1.6
+* Every model gets the same instructions, also your own .gguf files, LM Studio, and models that have no place for instructions
+
 ## 5.1.5
 * Fixed: the page with the recommended models said "too weak for a good chat" while it was still looking, or without a connection. The tested list is there at once now
 
