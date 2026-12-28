@@ -603,7 +603,7 @@
     // In the IDE every key and right click of this page also goes to the IDE, which then copies from the sketch instead
 
     const isText = place => place === input || place?.matches?.('input[type=text], input:not([type]), textarea');
-    const chosen = () => { const place = document.activeElement; return isText(place) && place.selectionStart !== place.selectionEnd ? place.value.slice(place.selectionStart, place.selectionEnd) : String(getSelection()); };
+    const chosen = () => { const place = document.activeElement; return isText(place) && place.selectionStart !== place.selectionEnd ? place.value.slice(place.selectionStart, place.selectionEnd) : String(getSelection()).trimEnd(); };
     const copy = () => { const text = chosen(); if (text) send({ type: 'copy', text }); return Boolean(text); };
     const write = (place, text) => { place.focus(); if (!document.execCommand('insertText', false, text)) { place.setRangeText(text, place.selectionStart, place.selectionEnd, 'end'); place.dispatchEvent(new Event('input', { bubbles: true })); } };
     let pasteInto = null;
@@ -614,6 +614,8 @@
             event.stopPropagation();
             if (key === 'c') copy();
         });
+        // Without the empty lines that a browser puts after a paragraph
+        document.addEventListener('copy', event => { const text = chosen(); if (text) { event.clipboardData.setData('text/plain', text); event.preventDefault(); } });
         document.addEventListener('contextmenu', event => {
             event.preventDefault();
             event.stopPropagation();
