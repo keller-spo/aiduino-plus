@@ -2,7 +2,7 @@
 
 ## 5.1.4
 * Local AI talks like a relaxed coding buddy, small talk included
-* Fixed: a model that is already installed could disappear from the three models when the disk was getting full. It stays now and says "Already installed"
+* Fixed: a model that is already installed could disappear from the three models, because the memory for the suggestions was counted too high. It stays now and says "Already installed"
 
 ## 5.1.3
 * Fixed: Local AI said that it cannot see a sketch that was still empty

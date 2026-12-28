@@ -77,7 +77,10 @@
             .map(model => ({ ...model, installed: (filters.have || []).includes(model.id.toLowerCase()), suggest: fills.has(model.repo), style: fills.get(model.repo)?.style }));
 
         // The second model: of two that are as big, only the better one is interesting
-        const worth = new Map(), given = filters.helper;
+        const worth = new Map();
+        // The installed one comes without its details. With a guess instead, a good chat model can look too big.
+        const known = filters.helper && list.suggestions.map(read).find(model => model.id.toLowerCase() === filters.helper.id?.toLowerCase());
+        const given = known ? { ...filters.helper, perToken: known.perToken, active: known.active } : filters.helper;
         let small = [];
         if (!given && given !== false) {
             let best = -Infinity;
@@ -89,7 +92,7 @@
 
         let best = null;
         for (const helper of advisor.canHoldTwo(hardware) ? [...small, null] : [null]) {
-            const fitting = chat.map(model => ({ ...model, ...advisor.rateBoth(model, helper, hardware) })).filter(model => model.fits && model.speed !== 'slow' && !advisor.heavy(model, hardware)).map(model => {
+            const fitting = chat.map(model => ({ ...model, ...advisor.rateBoth(model, helper, hardware) })).filter(model => model.fits && (model.installed || model.speed !== 'slow' && !advisor.heavy(model, hardware))).map(model => {
                 const beside = helper ? given ? 0 : helperPoints(helper, advisor.helperSpeed(helper, model.helperOn, hardware)) : advisor.canSuggest(model) ? helperPoints(fills.get(model.repo), model.perSecond) : 0;
                 return { ...model, points: model.value - (model.speed === 'okay' ? 3 : 0) - (model.estimated ? UNSURE : 0) + SUGGESTIONS * beside };
             }).sort((a, b) => b.points - a.points || a.sizeGB - b.sizeGB);
