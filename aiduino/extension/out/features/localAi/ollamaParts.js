@@ -121,10 +121,13 @@ async function unpack(source, run, file, folder) {
     return crc === file.crc;
 }
 
+// Started from PowerShell 7, the old one would look for its commands in the wrong folders
+const plainEnv = more => ({ ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'psmodulepath')), ...more });
+
 /** Windows knows who signed a program. @returns {Promise<string[]>} "Status|who|file" for each .exe and .dll */
 function signatures(folder) {
     const command = "Get-ChildItem -LiteralPath $env:AIDUINO_FOLDER -Recurse -File | Where-Object { $_.Extension -in '.exe', '.dll' } | ForEach-Object { $s = Get-AuthenticodeSignature -LiteralPath $_.FullName; \"$($s.Status)|$($s.SignerCertificate.Subject)|$($_.Name)\" }";
-    return new Promise(resolve => execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', command], { env: { ...process.env, AIDUINO_FOLDER: folder }, windowsHide: true, timeout: 300000, maxBuffer: 1e7 },
+    return new Promise(resolve => execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', command], { env: plainEnv({ AIDUINO_FOLDER: folder }), windowsHide: true, timeout: 300000, maxBuffer: 1e7 },
         (error, text) => resolve(error ? [] : String(text).split(/\r?\n/).filter(Boolean))));
 }
 const isFromOllama = line => /^Valid\|[^|]*\bO=\\?"?(?:Ollama|NVIDIA Corporation|Microsoft Corporation|Advanced Micro Devices)\b/i.test(line);
