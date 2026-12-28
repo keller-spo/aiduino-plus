@@ -31,7 +31,7 @@ Claude Code and Local AI sit on the right and take the colours of the look you u
 
 ### Windows
 
-1. Download **AI.duino-Plus-5.1.3.zip** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest). Right-click it, "Extract All".
+1. Download **AI.duino-Plus-5.1.4.zip** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest). Right-click it, "Extract All".
 2. Close Arduino IDE, double-click **Setup.bat** in the folder and go through it with Next.
 
 
@@ -66,7 +66,7 @@ At a school or company, ask first if you may run your own programs. If they are 
 
 ### Linux, or by hand
 
-Copy `aiduino-plus-5.1.3.vsix` from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest) to `~/.arduinoIDE/plugins` (Windows: `C:\Users\<you>\.arduinoIDE\plugins`), create the folder if it is missing, and start Arduino IDE. If the original AI.duino is there, delete its `aiduino*.vsix` first. The setup window and the look are only for Windows so far.
+Copy `aiduino-plus-5.1.4.vsix` from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest) to `~/.arduinoIDE/plugins` (Windows: `C:\Users\<you>\.arduinoIDE\plugins`), create the folder if it is missing, and start Arduino IDE. If the original AI.duino is there, delete its `aiduino*.vsix` first. The setup window and the look are only for Windows so far.
 
 ## Local AI
 

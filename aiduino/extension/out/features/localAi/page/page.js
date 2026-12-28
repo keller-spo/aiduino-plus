@@ -387,7 +387,7 @@
             return model.id === state.suggestModel ? el('button.button', { type: 'button', disabled: true }, icon('check'), 'In use') : el('button.button', { type: 'button', onclick: () => send({ type: 'useForSuggestions', id: model.id }) }, 'Use it');
         }
         if (installed(model.id)) {
-            return el('button.button', { type: 'button', onclick: () => { send({ type: 'selectModel', id: model.id, engine: 'ollama' }); send({ type: 'closeSetup' }); } }, icon('check'), 'Installed, chat with it');
+            return el('button.button', { type: 'button', onclick: () => { send({ type: 'selectModel', id: model.id, engine: 'ollama' }); send({ type: 'closeSetup' }); } }, icon('check'), 'Already installed');
         }
         return el(`button.button${main ? '.primary' : ''}`, { type: 'button', onclick: () => state.setup.job ? toast('One at a time. Wait until the first one is done.') : send({ type: 'install', id: model.id }) }, icon('download'), 'Install');
     }

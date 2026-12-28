@@ -400,7 +400,7 @@ class LocalAi {
         setup.looking = true;
         this.sendState();
         try {
-            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper(), chat: this.withChat() }, this.built);
+            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper(), chat: this.withChat(), have: this.models.map(model => model.id.toLowerCase()) }, this.built);
             if (mine !== this.asking) return;       // a filter was clicked in the meantime
             this.showPicks(picks, helper);
             Object.assign(setup, { searched: searched || exam?.tested, tested, exam, offline, why });

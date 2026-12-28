@@ -84,3 +84,11 @@ test('models that were too big for the exam are estimated, marked and only shown
     assert.ok(strong.some(model => model.estimated)); assert.ok(strong.filter(model => model.estimated).every(model => /estimated from public tests/.test(model.proof)));
     assert.ok(weak.length && weak.every(model => !model.estimated));
 });
+
+test('a model that is installed stays in the list when the disk is almost full', () => {
+    const full = { ...pc(32, 12), diskGB: 1 }, [first] = ranking.match(LIST, pc(32, 12)).picks;
+    assert.ok(!ranking.match(LIST, full).picks.some(model => model.id === first.id));
+    const [pick] = ranking.match(LIST, full, { have: [first.id.toLowerCase()], helper: false }).picks;
+    assert.equal(pick.id, first.id);
+    assert.equal(pick.role, 'smartest');
+});

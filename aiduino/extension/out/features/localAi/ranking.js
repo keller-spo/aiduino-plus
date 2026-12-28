@@ -74,7 +74,7 @@
         const fills = new Map();
         for (const model of list.suggestions.map(read)) if (!fills.has(model.repo)) fills.set(model.repo, model);
         const chat = [...list.chat, ...(list.big || [])].map(read).filter(model => allowed(model, filters) && (!filters.pictures || model.looks) && model.value >= GOOD)
-            .map(model => ({ ...model, suggest: fills.has(model.repo), style: fills.get(model.repo)?.style }));
+            .map(model => ({ ...model, installed: (filters.have || []).includes(model.id.toLowerCase()), suggest: fills.has(model.repo), style: fills.get(model.repo)?.style }));
 
         // The second model: of two that are as big, only the better one is interesting
         const worth = new Map(), given = filters.helper;
