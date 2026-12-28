@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.1.5
+* Fixed: the page with the recommended models said "too weak for a good chat" while it was still looking, or without a connection. The tested list is there at once now
+
 ## 5.1.4
 * Local AI talks like a relaxed coding buddy, small talk included
 * Fixed: a model that is already installed could disappear from the three models, because the memory for the suggestions was counted too high. It stays now and says "Already installed"

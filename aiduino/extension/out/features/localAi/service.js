@@ -361,7 +361,9 @@ class LocalAi {
         pc.ollama = this.engine === 'running' || this.engine === 'installed';
         this.setup.hardware = pc;
         this.rateModels();
-        const { picks, helper, why } = this.withChat() ? advisor.recommend(pc, CATALOG, { helper: this.wantedHelper() }) : { picks: [], helper: null, why: null };
+        // The tested list that came with this version, and the short one only if that is missing
+        const { picks, helper, why } = this.built ? ranking.match(this.built, pc, this.wishes())
+            : this.withChat() ? advisor.recommend(pc, CATALOG, { helper: this.wantedHelper() }) : { picks: [], helper: null, why: null };
         Object.assign(this.setup, { parts: advisor.describeHardware(pc), why, oldDriver: pc.gpus.some(gpu => gpu.note === 'driver') });
         // Until Hugging Face has answered, and if it does not
         if (!this.setup.searched) this.showPicks(picks, helper);
@@ -393,6 +395,11 @@ class LocalAi {
         if (own || helper || this.withHelper()) setup.helper = this.found.helper && { id: helper.id, name: helper.name, sizeGB: helper.sizeGB, about: helper.about };
     }
 
+    /** Everything that match() and recommend() have to know */
+    wishes() {
+        return { ...this.filters(), helper: this.wantedHelper(), chat: this.withChat(), have: this.models.map(model => model.id.toLowerCase()) };
+    }
+
     /** The best models of Hugging Face for this PC, with the filters of the page */
     async findPicks() {
         const { setup } = this, mine = this.asking = (this.asking || 0) + 1;
@@ -400,7 +407,7 @@ class LocalAi {
         setup.looking = true;
         this.sendState();
         try {
-            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper(), chat: this.withChat(), have: this.models.map(model => model.id.toLowerCase()) }, this.built);
+            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, this.wishes(), this.built);
             if (mine !== this.asking) return;       // a filter was clicked in the meantime
             this.showPicks(picks, helper);
             Object.assign(setup, { searched: searched || exam?.tested, tested, exam, offline, why });

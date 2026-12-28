@@ -428,6 +428,8 @@
             else box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
                 ? `Ollama, the free program that runs the models, comes along with it: about 2 GB, without an installer and without administrator rights.`
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
+        } else if (setup.looking) {
+            box.append(el('p', null, 'Looking for the best ones for this PC'));
         } else if (setup.why === 'weak') {
             box.append(el('h2', null, 'Good enough for suggestions while you type, too weak for a good chat'),
                 el('p', null, 'For questions and for fixing code, use Claude Code or another online AI.'),
