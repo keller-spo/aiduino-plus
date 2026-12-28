@@ -65,6 +65,7 @@ class ArduinoBoardContext {
      */
     startPolling() {
         this.pollingInterval = setInterval(() => this.handleLogChange(), 3000);
+        this.pollingInterval?.unref?.();
     }
     
     /**
