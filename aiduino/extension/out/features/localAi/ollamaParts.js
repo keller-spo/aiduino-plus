@@ -167,7 +167,8 @@ function get(folder, { gpus = [], everything = true, signal, onProgress, from = 
         const lines = await look(fresh);
         if (!lines.length || !lines.every(isFromOllama)) {
             await fs.promises.rm(fresh, { recursive: true, force: true });
-            throw broken(lines.length ? 'The download is not signed by Ollama, so it was not started.' : 'Windows could not check who signed Ollama, so it was not started.');
+            const bad = lines.filter(line => !isFromOllama(line)); if (bad.length) console.error('[AI.duino] Signatures:', bad.join('\n'));
+            throw broken(lines.length ? `The download is not signed by Ollama, so it was not started (${bad[0].split('|').at(-1)}: ${bad[0].split('|')[0]}).` : 'Windows could not check who signed Ollama, so it was not started.');
         }
         await fs.promises.writeFile(path.join(fresh, 'ready.json'), JSON.stringify({ when: new Date().toISOString() }));
         await fs.promises.rm(target, { recursive: true, force: true, maxRetries: 8, retryDelay: 500 });
