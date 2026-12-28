@@ -724,7 +724,7 @@ class LocalAi {
     async answer(model, sketch = false) {
         const { chat } = this;
         const settings = this.settings();
-        const messages = build({ messages: chat.messages, sketch: settings.sketch || sketch ? this.readSketch() : null, context: settings.context, sees: model.sees !== false })
+        const messages = build({ messages: chat.messages, sketch: settings.sketch || sketch ? this.readSketch() : null, context: settings.context, sees: model.sees !== false, hidden: !settings.sketch && !sketch && Boolean(liveSketch.currentEditor()) })
             .map(message => message.pictures ? { ...message, pictures: message.pictures.map(name => this.store.picture(name)).filter(Boolean) } : message);
         const message = this.store.add(chat, { role: 'assistant', content: '', model: model.name });
         const stop = new AbortController();

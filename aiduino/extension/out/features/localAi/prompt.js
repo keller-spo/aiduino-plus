@@ -26,6 +26,11 @@ const RULES = [
     'Do not repeat code that stays the same. Do not invent functions or libraries. If something about the wiring is unknown, ask.'
 ].join('\n');
 
+// Small models take the code for an example if nobody says whose it is
+const SEES = 'You can see the sketch of the user. Its current code comes with every question, so never ask for the code and never say that you cannot see it. '
+    + 'If they ask about a mistake, look through that code yourself. If it has none, say that you found no mistake, and ask what goes wrong or for the red error text.';
+const HIDDEN = 'You cannot see the sketch right now, because the user has switched that off. If you need the code, say: click the name of the sketch below the text box.';
+
 const tokens = text => Math.ceil(text.length / CHARS_PER_TOKEN);
 
 /** Cut a long file around the place that matters */
@@ -47,7 +52,7 @@ function around(text, room, line = 0) {
  * @param {number} options.context - Tokens that fit into the model
  * @returns {Object[]} Messages for the model
  */
-function build({ messages, sketch, context, sees = true }) {
+function build({ messages, sketch, context, sees = true, hidden = false }) {
     const last = messages[messages.length - 1];
     // The newest pictures of the chat, but not more than fit
     const shown = new Map();
@@ -56,10 +61,10 @@ function build({ messages, sketch, context, sees = true }) {
         const pictures = messages[i].error ? [] : (messages[i].pictures || []).slice(0, left);
         if (pictures.length) { shown.set(messages[i], pictures); left -= pictures.length; }
     }
-    const rules = shown.size ? `${RULES}\n${PICTURE_RULE}` : RULES;
+    const rules = [RULES, sketch && SEES, hidden && HIDDEN, shown.size && PICTURE_RULE].filter(Boolean).join('\n');
     const withPictures = message => shown.has(message) ? { pictures: shown.get(message) } : {};
     let room = context - ANSWER_TOKENS - tokens(rules) - [...shown.values()].flat().length * PICTURE_TOKENS;
-    let system = rules;
+    let question = last.content;
     room -= tokens(last.content);
 
     if (sketch) {
@@ -72,13 +77,14 @@ function build({ messages, sketch, context, sees = true }) {
             space -= tokens(shown) + 20;
         };
         if (sketch.board) parts.push(`Board: ${sketch.board}`);
-        add(`The sketch ${sketch.name}, cursor in line ${sketch.line + 1}`, sketch.text, space, sketch.line);
+        add(`This is my sketch ${sketch.name} as it is right now. My cursor is in line ${sketch.line + 1}`, sketch.text, space, sketch.line);
         if (sketch.problems?.length) parts.push(`Certain mistakes with pins that were found in it:\n${sketch.problems.join('\n')}`);
-        if (sketch.selection) parts.push(`The user has selected this part:\n\`\`\`cpp\n${around(sketch.selection, 400)}\n\`\`\``);
+        if (sketch.selection) parts.push(`I have selected this part:\n\`\`\`cpp\n${around(sketch.selection, 400)}\n\`\`\``);
         for (const tab of sketch.tabs || []) add(`Other tab ${tab.name}`, tab.text, space);
         for (const library of sketch.libraries || []) add(`Functions that exist in ${library.name}`, library.text, Math.min(space, 700));
-        system += `\n\n${parts.join('\n\n')}`;
-        room -= tokens(system) - tokens(rules);
+        // With the question, not in the rules: there it is read best, and the chat before it does not have to be read again
+        question = `${parts.join('\n\n')}\n\nMy question: ${last.content}`;
+        room -= tokens(question) - tokens(last.content);
     }
 
     // Newest messages first until the room is used
@@ -91,7 +97,7 @@ function build({ messages, sketch, context, sees = true }) {
         kept.unshift({ role, content, ...withPictures(messages[i]) });
     }
     while (kept[0]?.role === 'assistant') kept.shift();
-    return [{ role: 'system', content: system }, ...kept, { role: 'user', content: last.content, ...withPictures(last) }];
+    return [{ role: 'system', content: rules }, ...kept, { role: 'user', content: question, ...withPictures(last) }];
 }
 
 module.exports = { build, tokens, around };
