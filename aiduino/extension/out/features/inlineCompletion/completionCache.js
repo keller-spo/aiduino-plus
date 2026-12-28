@@ -17,6 +17,7 @@ class CompletionCache {
         
         // Start cleanup interval
         this.cleanupInterval = setInterval(() => this.cleanup(), 300000); // 5 minutes
+        this.cleanupInterval.unref?.();
     }
 
     /**

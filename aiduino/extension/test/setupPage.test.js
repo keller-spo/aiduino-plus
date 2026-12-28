@@ -17,6 +17,7 @@ const load = Module._load;
 Module._load = function (name, ...rest) { return name === 'vscode' ? vscode : load.call(this, name, ...rest); };
 const hardware = require('../out/features/localAi/hardware');
 const { LocalAi } = require('../out/features/localAi/service');
+LocalAi.prototype.begin = async () => { };       // only the page, nothing is started
 
 const CHAT = 'hf.co/bartowski/Mellum2-12B-A2.5B-Instruct-GGUF:Mellum2-12B-A2.5B-Instruct-Q3_K_M.gguf';
 const ENTRY = require('../out/features/localAi/ranking.json').suggestions.map(require('../out/features/localAi/ranking').read).find(model => /cellsense-fim-0\.5b/i.test(model.id));

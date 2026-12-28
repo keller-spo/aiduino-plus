@@ -142,6 +142,13 @@ function shortName(name) {
     return `${hub[1].replace(/[-_.]?gguf$/i, '')}${quant === 'LATEST' ? '' : ` ${quant}`}`;
 }
 
+/** The instructions as a part of the first question, for models that know only questions and answers */
+function rulesInQuestion(messages) {
+    const rules = messages.filter(message => message.role === 'system').map(message => message.content).join('\n');
+    const rest = messages.filter(message => message.role !== 'system'), first = rest.findIndex(message => message.role === 'user');
+    return rules && first >= 0 ? rest.map((message, index) => index === first ? { ...message, content: `${rules}\n\n${message.content}` } : message) : rest;
+}
+
 class Ollama {
     constructor(url = OLLAMA_URL, hub = HUB) {
         this.url = url.replace(/\/+$/, '');
@@ -170,7 +177,9 @@ class Ollama {
             chat: !abilities.includes('embedding') && !bare && !/complet|[-_.:]base\b|[-_.:]fim\b|embed/i.test(model.name),
             suggest: abilities.includes('insert') || canComplete(model.name) || /complet|qwen2\.5-coder|[-_.:]fim\b/i.test(model.name),
             thinks: abilities.includes('thinking'),
-            sees: abilities.includes('vision')
+            sees: abilities.includes('vision'),
+            // Some templates have no place for instructions and drop them without a word
+            noRules: Boolean(info.template) && !/system|\.Role/i.test(info.template)
         };
         this.details.set(model.digest, details);
         return details;
@@ -212,7 +221,7 @@ class Ollama {
     async chat({ model, messages, temperature, context, think, signal, onText, onThinking }) {
         const speed = new Speed();
         let last = null, problem = null;
-        const body = { model: model.id, messages: messages.map(({ role, content, pictures }) => ({ role, content, ...(pictures?.length && { images: pictures.map(picture => picture.data) }) })), stream: true, keep_alive: KEEP_LOADED, options: { temperature, num_ctx: context } };
+        const body = { model: model.id, messages: (model.noRules ? rulesInQuestion(messages) : messages).map(({ role, content, pictures }) => ({ role, content, ...(pictures?.length && { images: pictures.map(picture => picture.data) }) })), stream: true, keep_alive: KEEP_LOADED, options: { temperature, num_ctx: context } };
         if (model.thinks) body.think = Boolean(think);
         check(await request(`${this.url}/api/chat`, {
             method: 'POST', body, signal,
@@ -364,6 +373,7 @@ const withPictures = ({ role, content, pictures }) => ({
 
 class OpenAiServer {
     constructor(url, name = 'Local server') {
+        this.noRules = new Set();       // models that want the instructions in the question
         this.url = url.replace(/\/+$/, '').replace(/\/v1$/, '');
         this.name = name;
     }
@@ -380,7 +390,22 @@ class OpenAiServer {
 
     async loaded() { return {}; }
 
-    async chat({ model, messages, temperature, signal, onText, onThinking }) {
+    async chat(question) {
+        let written = false;
+        const note = tell => words => { written = true; tell?.(words); };
+        const ask = messages => this.ask({ ...question, messages, onText: note(question.onText), onThinking: note(question.onThinking) });
+        if (this.noRules.has(question.model.id)) return ask(rulesInQuestion(question.messages));
+        try { return await ask(question.messages); }
+        catch (error) {
+            // Templates without a place for instructions refuse them
+            if (written || question.signal?.aborted || !/system|role|template|jinja/i.test(String(error?.message))) throw error;
+            const result = await ask(rulesInQuestion(question.messages));
+            this.noRules.add(question.model.id);
+            return result;
+        }
+    }
+
+    async ask({ model, messages, temperature, signal, onText, onThinking }) {
         const speed = new Speed();
         let usage = null, reason = null, problem = null;
         check(await request(`${this.url}/v1/chat/completions`, {

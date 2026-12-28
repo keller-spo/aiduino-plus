@@ -59,6 +59,7 @@ class Power {
         fs.writeFileSync(this.window, '');
         this.timer = setInterval(() => this.look(), LOOK_MS);
         this.timer.unref?.();
+        this.timer.unref?.();
         // The first window decides, the others join in
         if (first ? start : !fs.existsSync(this.off) && this.guardRuns()) await this.start();
         else if (first) fs.writeFileSync(this.off, '');
