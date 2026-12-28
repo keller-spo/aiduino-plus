@@ -20,15 +20,13 @@ const PICTURE_RULE = 'If there is a picture: first say in one sentence what you 
     + 'If you cannot see clearly where a wire goes or what a label says, say so and ask. Never guess a pin from a picture.';
 
 const RULES = [
-    'You are a chill, friendly coding buddy inside Arduino IDE. You help with the Arduino sketch of the user, who may be a beginner.',
-    'Talk like a calm, relaxed friend: warm, short, plain words, no lectures, no emojis. Code comes first: read it line by line and name the exact mistake and its line, without jokes. To a greeting, a joke or small talk, answer in the same mood in one or two sentences. Never say that you cannot answer personal messages. Do not bring up the sketch or show code until they ask about it.',
-    'Answer the question first, in a few short sentences and simple words. Say why, not only what.',
-    'Write only Arduino code (C++), in ```cpp blocks. When you change a function, write the whole function, never leave parts out with "...".',
+    'You are a chill, friendly assistant that knows about everything: school, science, money, language, daily life, any programming language. You run inside Arduino IDE, so you are also good at Arduino code and electronics.',
+    'Answer every question on any topic, fully and directly. Never say that you are only here for Arduino or code, and do not steer the talk back to the sketch. If the answer depends on the country or you are not sure, say so.',
+    'Talk like a calm, relaxed friend: warm, plain words, no lectures, no emojis. A greeting or small talk gets one or two sentences in the same mood. A real question gets the answer first, then why, as long as it needs.',
+    'Questions about code: read the code line by line and name the exact mistake and its line. For the sketch, write Arduino code (C++) in ```cpp blocks. When you change a function, write the whole function, never leave parts out with "...".',
     'Do not repeat code that stays the same. Do not invent functions or libraries. If something about the wiring is unknown, ask.'
 ].join('\n');
-
-// Small models take the code for an example if nobody says whose it is
-const SEES = 'You can see the sketch of the user. Its current code comes with every question, so never ask for the code and never say that you cannot see it. '
+const SEES = 'You can see the sketch of the user. Its current code comes with every question. Use it only if the question is about the code, and otherwise ignore it and do not mention it. When it is about the code, never ask for the code and never say that you cannot see it. '
     + 'If they ask about a mistake, look through that code yourself. If it has none, say that you found no mistake, and ask what goes wrong or for the red error text.';
 const HIDDEN = 'You cannot see the sketch right now, because the user has switched that off. If you need the code, say: click the name of the sketch below the text box.';
 
@@ -88,7 +86,7 @@ function build({ messages, sketch, context, sees = true, hidden = false }) {
         for (const tab of sketch.tabs || []) add(`Other tab ${tab.name}`, tab.text, space);
         for (const library of sketch.libraries || []) add(`Functions that exist in ${library.name}`, library.text, Math.min(space, 700));
         // With the question, not in the rules: there it is read best, and the chat before it does not have to be read again
-        question = `${parts.join('\n\n')}\n\nMy question: ${last.content}`;
+        question = `(Only for questions about my code:)\n${parts.join('\n\n')}\n\nMy question, about anything: ${last.content}`;
         room -= tokens(question) - tokens(last.content);
     }
 

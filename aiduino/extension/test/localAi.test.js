@@ -213,7 +213,7 @@ test('LM Studio: stream with [DONE] and the number of words', async () => {
 
 test('a new sketch is called empty, one with code is not', () => {
     const ask = text => build({ messages: [{ role: 'user', content: 'fix it' }], context: 8192, sketch: { name: 'a.ino', text, line: 0 } }).at(-1).content;
-    assert.match(ask('void setup() {\n  // put your setup code here\n\n}\n\nvoid loop() {\n}\n'), /still empty[\s\S]*My question: fix it$/);
+    assert.match(ask('void setup() {\n  // put your setup code here\n\n}\n\nvoid loop() {\n}\n'), /still empty[\s\S]*My question, about anything: fix it$/);
     assert.doesNotMatch(ask('void setup() { pinMode(3, OUTPUT); }\nvoid loop() {}'), /still empty/);
 });
 

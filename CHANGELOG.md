@@ -1,5 +1,8 @@
 # Changelog
 
+## 5.1.7
+* Local AI answers questions about anything, not only about Arduino
+
 ## 5.1.6
 * Every model gets the same instructions, also your own .gguf files, LM Studio, and models that have no place for instructions
 
