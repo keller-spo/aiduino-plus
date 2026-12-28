@@ -1,7 +1,7 @@
 # Changelog
 
 ## 5.1.2
-* Local AI: Ollama comes without an installer, about 40 MB instead of 2 GB without an NVIDIA card
+* Local AI: Ollama comes without an installer, so there is no window to close by accident. NVIDIA cards are supported as before
 * Local AI: downloads go on by themselves after a lost connection, a closed Ollama or a restart. Buttons to go on and to repair
 
 ## 5.1.1

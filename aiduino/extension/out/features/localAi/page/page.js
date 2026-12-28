@@ -426,7 +426,7 @@
                 }), legend()].filter(Boolean));
             if (engine !== 'missing') box.append(el('p.soft.checked', { style: 'margin-top:10px' }, icon('check'), el('span', null, engine === 'running' ? 'Ollama, the program that runs the models, is running. ' : 'Ollama, the program that runs the models, is there and starts by itself. ', state.windows && !setup.job && el('button.link', { type: 'button', title: 'Get it again, if something with it does not work', onclick: () => send({ type: 'repair' }) }, 'Repair'))));
             else box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
-                ? `Ollama, the free program that runs the models, comes along with it: ${(setup.hardware.gpus || []).some(gpu => /nvidia|geforce|quadro|tesla|\b[rg]tx\b/i.test(gpu.name)) ? 'about 2 GB for your NVIDIA card' : 'about 40 MB'}, without an installer and without administrator rights.`
+                ? `Ollama, the free program that runs the models, comes along with it: about 2 GB, without an installer and without administrator rights.`
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
         } else if (setup.why === 'weak') {
             box.append(el('h2', null, 'Good enough for suggestions while you type, too weak for a good chat'),

@@ -4,8 +4,9 @@
  * Licensed under the Apache License, Version 2.0
  *
  * Its makers also offer it as a plain .zip (docs.ollama.com/windows, "Standalone CLI"). Nearly all
- * of its 1.8 GB are for NVIDIA cards. A .zip has a list of its files at the end, so only the ones
- * that this PC needs are read: about 40 MB without such a card. They go into a folder of Arduino IDE,
+ * of its 1.8 GB are for NVIDIA cards. Every PC gets all of it, so that all PCs have the same and a card
+ * can be added later. With everything: false only the files that this PC needs are read (a .zip has a
+ * list of its files at the end), about 40 MB without such a card. They go into a folder of Arduino IDE,
  * there is no window that somebody could close, and nothing is added to Windows.
  *
  * What has arrived stays: after a lost connection or a restart it goes on where it stopped.
@@ -129,7 +130,7 @@ function signatures(folder) {
 const isFromOllama = line => /^Valid\|[^|]*\bO=\\?"?(?:Ollama|NVIDIA Corporation|Microsoft Corporation|Advanced Micro Devices)\b/i.test(line);
 
 /** Which files this PC needs */
-const needed = (gpus = []) => { const nvidia = gpus.some(gpu => NVIDIA.test(gpu.name)); return name => nvidia || !/(^|\/)(cuda|mlx)[^/]*\//i.test(name); };
+const needed = (gpus = [], everything = false) => { const nvidia = everything || gpus.some(gpu => NVIDIA.test(gpu.name)); return name => nvidia || !/(^|\/)(cuda|mlx)[^/]*\//i.test(name); };
 const zips = (gpus = []) => [MAIN, ...gpus.some(gpu => gpu.usable && AMD.test(gpu.name)) ? [RADEON] : []];
 
 /**
@@ -137,12 +138,12 @@ const zips = (gpus = []) => [MAIN, ...gpus.some(gpu => gpu.usable && AMD.test(gp
  * @param {string} folder - of the local AI
  * @param {Object} options - {gpus, signal, onProgress, from, look}
  */
-function get(folder, { gpus = [], signal, onProgress, from = FROM, look = signatures } = {}) {
+function get(folder, { gpus = [], everything = true, signal, onProgress, from = FROM, look = signatures } = {}) {
     const parts = path.join(folder, 'engine.part'), fresh = path.join(folder, 'engine.new'), target = path.join(folder, 'engine');
     const waits = () => onProgress({ done: 0, total: 0, text: 'No connection. It goes on by itself' });
     const fetchAll = moved => (async () => {
         const jobs = [];
-        for (const zip of zips(gpus)) { const { size, files } = await listOf(from + zip, signal); jobs.push({ url: from + zip, size, runs: runsOf(files.filter(file => needed(gpus)(file.name))) }); }
+        for (const zip of zips(gpus)) { const { size, files } = await listOf(from + zip, signal); jobs.push({ url: from + zip, size, runs: runsOf(files.filter(file => needed(gpus, everything)(file.name))) }); }
         if (!jobs[0].runs.some(run => run.files.some(file => file.name === 'ollama.exe'))) throw broken('The file of Ollama looks different from what was expected.');
         const all = jobs.flatMap(({ url, size, runs }, i) => runs.map(run => ({ url, size, run, file: path.join(parts, `${i}-${size}-${run.at}-${run.end}`) }))), total = all.reduce((sum, { run }) => sum + run.end - run.at, 0);
         await fs.promises.mkdir(parts, { recursive: true });

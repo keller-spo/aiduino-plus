@@ -36,6 +36,8 @@ jobs:
           $tool = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"; & $tool -SignatureUpdate | Select-Object -Last 2
           Expand-Archive release\*.zip scan; & $tool -Scan -ScanType 3 -File "$PWD\release" -DisableRemediation; "release: $LASTEXITCODE"; & $tool -Scan -ScanType 3 -File "$PWD\scan" -DisableRemediation; "unpacked: $LASTEXITCODE"; exit 0
       - run: npm install --no-save playwright-core@1.49
+      - name: The real Ollama and a small model
+        run: node tools/release/windows-ollama.js
       - name: Try it like a user
         shell: powershell
         run: ./tools/release/windows-check.ps1

@@ -58,7 +58,7 @@ const quiet = () => { };
 
 test('only what this PC needs is downloaded, and broken connections do not matter', { skip }, async t => {
     const site = await web(t, zipOf(FILES), 150000), folder = place(t);
-    await parts.get(folder, { from: site.from, look: signed, onProgress: quiet });
+    await parts.get(folder, { from: site.from, everything: false, look: signed, onProgress: quiet });
     assert.deepEqual(fs.readFileSync(path.join(folder, 'engine/lib/ollama/ggml.dll')), FILES['lib/ollama/ggml.dll']);
     assert.ok(!fs.existsSync(path.join(folder, 'engine/lib/ollama/cuda_v12')));
     assert.ok(site.sent < 700000, `${site.sent} bytes`);
@@ -74,11 +74,11 @@ test('with an NVIDIA card its files come too', { skip }, async t => {
 
 test('stopped in the middle, it goes on where it was', { skip }, async t => {
     const site = await web(t, zipOf(FILES), 150000), folder = place(t), stop = new AbortController();
-    await assert.rejects(parts.get(folder, { from: site.from, look: signed, signal: stop.signal, onProgress: ({ text }) => /No connection/.test(text) && stop.abort() }));
+    await assert.rejects(parts.get(folder, { from: site.from, everything: false, look: signed, signal: stop.signal, onProgress: ({ text }) => /No connection/.test(text) && stop.abort() }));
     const kept = fs.readdirSync(path.join(folder, 'engine.part')).reduce((sum, name) => sum + fs.statSync(path.join(folder, 'engine.part', name)).size, 0);
     assert.ok(kept >= 140000, `${kept} kept`);
     site.sent = 0; site.most = Infinity;
-    await parts.get(folder, { from: site.from, look: signed, onProgress: quiet });
+    await parts.get(folder, { from: site.from, everything: false, look: signed, onProgress: quiet });
     assert.ok(site.sent < 480000, `${site.sent} bytes the second time`);
 });
 
