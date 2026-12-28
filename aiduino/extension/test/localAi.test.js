@@ -321,3 +321,26 @@ test('no error, no help', () => {
     assert.equal(parseErrors('/x/a.ino:3:10: warning: unused variable').failed, false);
     assert.equal(parseErrors('').failed, false);
 });
+
+test('a chat never gets full: old messages go in one piece, and a huge paste is cut', () => {
+    const { build } = require('../out/features/localAi/prompt');
+    const size = list => list.reduce((sum, message) => sum + Math.ceil(message.content.length / 3.2) + 8, 0);
+    const context = 8192, sketch = { name: 'a.ino', text: 'int a;\n'.repeat(900), line: 0, tabs: [], libraries: [], problems: [] };
+    const messages = [], starts = [];
+    for (let turn = 0; turn < 120; turn++) {
+        messages.push({ role: 'user', content: `question ${turn} ${'word '.repeat(40)}` });
+        const asked = build({ messages, sketch, context });
+        assert.ok(size(asked) <= context - 1400, `turn ${turn}: ${size(asked)}`);
+        assert.equal(asked[0].role, 'system');
+        assert.ok(asked.at(-1).content.includes(`question ${turn} `));
+        starts.push(asked[1].content.slice(0, 14));
+        messages.push({ role: 'assistant', content: `answer ${turn} ${'word '.repeat(150)}` });
+    }
+    // The start of the chat stays the same for many questions, so the model does not have to read it all again each time
+    assert.ok(new Set(starts).size < 60, String(new Set(starts).size));
+    const huge = build({ messages: [...messages, { role: 'user', content: `begin ${'x'.repeat(200000)} end` }], sketch, context });
+    assert.ok(size(huge) <= context - 1000, String(size(huge)));
+    assert.match(huge.at(-1).content, /begin[\s\S]*left out[\s\S]* end$/);
+    // A new chat starts with nothing of the old one
+    assert.equal(build({ messages: [{ role: 'user', content: 'hi' }], sketch, context }).length, 2);
+});

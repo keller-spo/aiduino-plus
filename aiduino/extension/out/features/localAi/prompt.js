@@ -55,7 +55,13 @@ function around(text, room, line = 0) {
  * @returns {Object[]} Messages for the model
  */
 function build({ messages, sketch, context, sees = true, hidden = false }) {
-    const last = messages[messages.length - 1];
+    let last = messages[messages.length - 1];
+    // A very long paste must not push out the instructions and the answer
+    const most = Math.floor((context - ANSWER_TOKENS) * 0.7 * CHARS_PER_TOKEN);
+    if (last.content.length > most) {
+        const half = Math.floor(most / 2);
+        last = { ...last, content: `${last.content.slice(0, half)}\n... (the middle part is left out, it was too long) ...\n${last.content.slice(-half)}` };
+    }
     // The newest pictures of the chat, but not more than fit
     const shown = new Map();
     let left = sees ? Math.min(MAX_PICTURES, Math.floor(context / 3 / PICTURE_TOKENS)) : 0;
@@ -80,7 +86,7 @@ function build({ messages, sketch, context, sees = true, hidden = false }) {
         };
         if (sketch.board) parts.push(`Board: ${sketch.board}`);
         add(`This is my sketch ${sketch.name} as it is right now`, sketch.text, space, sketch.line);
-        if (isEmpty(sketch.text)) parts.push('My sketch is still empty: it is only the setup() and loop() that every new sketch starts with. There is no mistake in it, because I have not written anything yet.');
+        if (isEmpty(sketch.text)) parts.push('My sketch is still empty: it is only the setup() and loop() that every new sketch starts with. There is no mistake in it, because I have not written anything yet. Do not mention this unless I ask about my code.');
         if (sketch.problems?.length) parts.push(`Certain mistakes with pins that were found in it:\n${sketch.problems.join('\n')}`);
         if (sketch.selection) parts.push(`I have selected this part:\n\`\`\`cpp\n${around(sketch.selection, 400)}\n\`\`\``);
         for (const tab of sketch.tabs || []) add(`Other tab ${tab.name}`, tab.text, space);
@@ -91,16 +97,17 @@ function build({ messages, sketch, context, sees = true, hidden = false }) {
     }
 
     // Newest messages first until the room is used
-    const kept = [];
-    for (let i = messages.length - 2; i >= 0; i--) {
-        const { role, content, error } = messages[i];
-        if (error || !content) continue;
-        room -= tokens(content) + 8;
-        if (room < 0) break;
-        kept.unshift({ role, content, ...withPictures(messages[i]) });
-    }
+    const before = messages.slice(0, -1).filter(message => !message.error && message.content);
+    // When it is full, the older half goes at once. One by one, the model would have to read the whole chat again for every question.
+    let start = 0, sum = 0;
+    const cost = message => tokens(message.content) + 8;
+    before.forEach((message, index) => {
+        sum += cost(message);
+        if (sum > room) while (start <= index && sum > room / 2) sum -= cost(before[start++]);
+    });
+    const kept = before.slice(start).map(message => ({ role: message.role, content: message.content, ...withPictures(message) }));
     while (kept[0]?.role === 'assistant') kept.shift();
-    return [{ role: 'system', content: rules }, ...kept, { role: 'user', content: question, ...withPictures(last) }];
+    return [{ role: 'system', content: rules }, ...kept, { role: 'user', content: question, ...withPictures(messages[messages.length - 1]) }];
 }
 
 module.exports = { build, tokens, around };

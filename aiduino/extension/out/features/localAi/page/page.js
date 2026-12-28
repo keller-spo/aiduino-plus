@@ -52,6 +52,7 @@
             case 'job': if (state) { state.setup.job = message.job; drawJob(); } break;
             case 'toast': toast(message.text, message.bad); break;
             case 'focus': $('input').focus(); break;
+            case 'pasted': if (pasteInto && message.text) write(pasteInto, message.text); pasteInto = null; break;
             case 'picture': showPicture(message); break;
             case 'found': waitingFor.get(message.ask)?.(message); waitingFor.delete(message.ask); break;
             case 'theme': {
@@ -598,6 +599,40 @@
     $('popout').addEventListener('click', () => send({ type: 'openWindow' }));
     $('power').addEventListener('click', () => send({ type: 'power', on: state.power !== 'on' }));
     document.addEventListener('mousedown', event => { if (open && !event.target.closest('.popup, #picker, #open-settings')) close(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') { close(); document.body.classList.remove('side-open'); } });
+    // ===== COPY AND PASTE =====
+    // In the IDE every key and right click of this page also goes to the IDE, which then copies from the sketch instead
+
+    const isText = place => place === input || place?.matches?.('input[type=text], input:not([type]), textarea');
+    const chosen = () => { const place = document.activeElement; return isText(place) && place.selectionStart !== place.selectionEnd ? place.value.slice(place.selectionStart, place.selectionEnd) : String(getSelection()); };
+    const copy = () => { const text = chosen(); if (text) send({ type: 'copy', text }); return Boolean(text); };
+    const write = (place, text) => { place.focus(); if (!document.execCommand('insertText', false, text)) { place.setRangeText(text, place.selectionStart, place.selectionEnd, 'end'); place.dispatchEvent(new Event('input', { bubbles: true })); } };
+    let pasteInto = null;
+    if (!inWindow) {
+        document.addEventListener('keydown', event => {
+            const key = event.key.toLowerCase();
+            if (!(event.ctrlKey || event.metaKey) || event.altKey || !['c', 'x', 'v', 'a', 'z', 'y', 'insert'].includes(key)) return;
+            event.stopPropagation();
+            if (key === 'c') copy();
+        });
+        document.addEventListener('contextmenu', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            $('right')?.remove();
+            const place = isText(event.target) ? event.target : null, text = chosen();
+            const item = (name, keys, action) => el('button', { type: 'button', role: 'menuitem', onmousedown: down => down.preventDefault(), onclick: () => { $('right')?.remove(); action(); } }, el('span', null, name), el('small', null, keys));
+            const menu = el('div.popup', { id: 'right', role: 'menu' },
+                place && text && item('Cut', 'Ctrl+X', () => { copy(); place.focus(); document.execCommand('delete'); }),
+                text && item('Copy', 'Ctrl+C', copy),
+                place && item('Paste', 'Ctrl+V', () => { pasteInto = place; send({ type: 'paste' }); }),
+                item('Select all', place ? 'Ctrl+A' : '', () => { if (place) { place.focus(); place.select(); } else getSelection().selectAllChildren($(state?.view === 'setup' ? 'setup' : 'messages')); }));
+            document.body.append(menu);
+            menu.style.left = `${Math.max(4, Math.min(event.clientX, innerWidth - menu.offsetWidth - 4))}px`;
+            menu.style.top = `${Math.max(4, Math.min(event.clientY, innerHeight - menu.offsetHeight - 4))}px`;
+        });
+        document.addEventListener('mousedown', event => { if (!event.target.closest?.('#right')) $('right')?.remove(); });
+        for (const kind of ['blur', 'resize']) window.addEventListener(kind, () => $('right')?.remove());
+    }
+
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') $('right')?.remove(); if (event.key === 'Escape') { close(); document.body.classList.remove('side-open'); } });
     for (const svg of document.querySelectorAll('svg[data-icon]')) svg.replaceWith(icon(svg.dataset.icon));
 })();

@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.8
+* Fixed: copy, paste, cut and right click work inside Local AI in the IDE
+* Long chats stay quick: when the memory of the model is full, the older half is left out at once, and a very long paste is shortened
+
 ## 5.1.7
 * Local AI answers questions about anything, not only about Arduino
 

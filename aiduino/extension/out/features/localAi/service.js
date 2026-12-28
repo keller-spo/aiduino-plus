@@ -852,6 +852,7 @@ class LocalAi {
             case 'selectModel': await this.selectModel(message.id, message.engine); break;
             case 'setting': await this.setSetting(message.name, message.value); break;
             case 'insert': await this.insert(message.code); break;
+            case 'paste': if (client?.kind !== 'window') client?.post({ type: 'pasted', text: await vscode.env.clipboard.readText() }); break;
             case 'copy': await vscode.env.clipboard.writeText(String(message.text || '')); break;
             case 'openSetup':
                 if (message.pictures) await this.known.update('localAi.filters', { ...this.filters(), pictures: true });
